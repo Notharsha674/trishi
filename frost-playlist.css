@@ -185,3 +185,30 @@
  .frost-duel-options button{font-size:11px;min-height:60px}
 }
 @media(prefers-reduced-motion:reduce){.frost-duel-options button:hover{transform:none}}
+
+
+/* 2026-12: make locally selected ad-free music the primary listening path. */
+.frost-device-player{background:linear-gradient(125deg,#e3f2fc,#f3eafc);border:2px solid #829cbf;box-shadow:0 9px 18px #607ca224;margin:14px 0 14px}
+.frost-device-player h3{font-size:16px}
+.frost-device-player .frost-file-label{background:#547fa9;border:2px solid #476d97;font-size:12px;border-radius:12px}
+.frost-device-player #frost-file-status{font-size:12px!important}
+.frost-primary-listen{font-size:13px;background:#537ca7;border-color:#47688e;box-shadow:0 3px 0 #728cb1}
+.frost-primary-listen:hover{background:#3d628f}
+.frost-stream-options{width:100%;margin:7px 0 0;border:1px solid #cad4e5;border-radius:12px;background:#f8faff;padding:9px 11px;color:#667b99;font:750 11px/1.4 'DM Sans',Arial,sans-serif}
+.frost-stream-options summary{cursor:pointer;color:#6d7194;outline-offset:3px}
+.frost-stream-options .frost-main-actions{margin:10px 0 0}
+.frost-stream-options:not([open]) .frost-main-actions{display:none}
+.frost-stream-options summary:focus-visible{outline:3px solid #eab27a}
+.frost-duel{margin:8px 0 16px}
+.frost-duel-options button.is-winner,.frost-duel-options button.is-winner:disabled{background:#d7f0e8;border:2px solid #5b9a89;color:#226453;box-shadow:0 2px 8px #678e883d;opacity:1}
+.frost-duel-options button:disabled{cursor:default;opacity:.7;transform:none}
+.frost-duel-actions button:disabled{opacity:.45;cursor:not-allowed}
+.frost-duel-leaders{margin-top:11px;background:#ffffffa8;padding:10px 12px;border-radius:10px;border:1px solid #ccd7e8;font:650 11px/1.6 'DM Sans',Arial,sans-serif;color:#5a7091}
+.frost-duel-top{margin:0;padding-left:20px}
+.frost-duel-top li{padding:1px 0}
+@media(max-width:790px){
+ .frost-device-player{padding:12px}
+ .frost-stream-options{margin-top:7px}
+ .frost-duel{margin:5px 0 14px}
+ .frost-duel-leaders{font-size:11px}
+}
