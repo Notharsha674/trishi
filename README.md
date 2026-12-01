@@ -82,7 +82,7 @@ This brings the visible game picker to **14 choices**. There's also a **Local Ar
 
 ## ❄ Yeon's Frost Mix — playlist + private on-device player
 
-Reachable via the **❄ Playlist** button, Gifts, Menu, or Fun Zone footer. It has a subtle winter-blue design, snow toggle, shuffle, saved favourites, a copyable tracklist and **14 song entries**.
+Reachable via the **❄ Playlist** button, Gifts, Menu, or Fun Zone footer. It has a subtle winter-blue design, snow toggle, shuffle, saved favourites, a copyable tracklist and **18 song entries**.
 
 The original 12 curated songs remain, and two extra entries represent the actual audio files the owner supplied:
 - **It's You — Ali Gatie**, separate from the Chinese OST song listed under Li Yuchun
@@ -97,7 +97,7 @@ The supplied **Kho Gaye Hum Kahan** file identifies itself as a movie trailer ra
 4. For an unrecognized filename, highlight the correct track and use **Attach a file to the highlighted song**.
 5. The persistent music button will control the loaded playlist audio while that local player is active. **Original song** switches back to the birthday song.
 
-The File API uses temporary `blob:` object URLs; no uploaded audio is committed to GitHub or kept after the browser session. A person on another device must select their own music files for local playback or use the YouTube/Spotify links. Ten matching tracks have in-page YouTube embedded playback plus a direct YouTube fallback; other tracks retain search links to official streaming services. This does not download or copy the commercial audio.
+The File API uses temporary `blob:` object URLs; no uploaded audio is committed to GitHub or kept after the browser session. A person on another device must select their own music files for local playback or use the YouTube/Spotify links. Seventeen tracks have an in-page YouTube player and direct YouTube fallback (the original birthday song plays natively). An external provider may still restrict embedding or autoplay. This does not download or copy the commercial audio.
 
 **Copyright:** Do not publish commercial audio files to a publicly accessible website without the necessary rights/permissions. This private file-picker feature does not grant public distribution rights.
 
@@ -105,15 +105,27 @@ Music selection, local filenames, and favourites are not shared through the Supa
 
 ### Streaming playback in the public birthday website
 
-- The current GitHub Pages site offers in-page playback for **10 songs** through YouTube's embedded player, with **Open on YouTube** and Spotify options where available.
-- Remaining unmatched songs use YouTube/Spotify listening links. YouTube may occasionally restrict autoplay or third-party embedding; the direct link provides a fallback.
+- The current GitHub Pages site offers in-page playback for **17 songs** through YouTube's embedded player, with **Open on YouTube** and Spotify options where available.
+- An in-page video may still be blocked by a rights holder or the browser; Open on YouTube is the fallback.
 - The uploaded commercial MP3/M4A files have **not** been committed to the public repository. The file picker remains a private, device-only option for audio files the listener may lawfully play.
 - Neither listening history nor selected local files are shared with the private responses database.
 
 ## Less intrusive music playback — December 1, 2026
 
-The Frost playlist now has an **Apple Music preview** button for ten tracks with individually matched Apple Music song IDs. When pressed, the official embedded player loads only for that song and the birthday audio and YouTube player are paused. Visitors can close the player or open the same track on Apple Music.
+The Frost playlist now has an optional **Apple Music preview** button for matching tracks with Apple Music song IDs. When pressed, the official embedded player loads only for that song and the birthday audio and YouTube player are paused. Visitors can close the player or open the same track on Apple Music.
 
 Apple says visitors not signed in typically receive **about 30 seconds of preview**, while signed-in subscribers may play full songs without leaving the website. This is **not** a free full-track ad-free download service, and availability may depend on the region. YouTube, Spotify and on-device file playback remain alternatives. Commercial audio files are not uploaded to the public GitHub Pages repository.
 
 This is a static-code integration; confirm the Apple Music embed works in a real browser, especially on mobile, before sharing widely.
+
+## December 1 update — improved Listen here and Song Duel
+
+- All 18 playlist entries now have a consistent **Listen here** action: 17 songs open the selected YouTube music player within the website and the original birthday song uses the existing audio player.
+- Three previously missing First Frost tracks now have linked videos: Silence Wang's **Like a Sunny Day, Like a Rainy Day** (YOUKU), Li Yuchun's **It's You**, and Zhang Yihao's **My Dear**. The separately supplied Element Eleéeh track was corrected to a matching video.
+- Four additions with music videos: **Kasoor** (Prateek Kuhad), **Khoj (Passing By)** (When Chai Met Toast), **Iktara** (Kavita Seth) and **Baarishein (Acoustic)** (Anuv Jain).
+- The player now loads on demand from the selected song, scrolls into view, passes the site's origin to YouTube, and offers a direct YouTube fallback if embedding or autoplay is restricted.
+- The background birthday song stops when opening another player, and can be resumed explicitly.
+- **Song Duel** shows two random songs. Picking one selects it and records a local vote. A rematch button and Listen to pick button make this replayable. No votes leave the browser.
+- All existing gifts, photographs, 14 arcade games, and opt-in private submissions are unchanged.
+
+YouTube/Apple Music player embeds depend on the provider and browser and cannot promise uninterrupted or ad-free full-song playback. No commercial audio files were uploaded to public GitHub Pages.
