@@ -7,7 +7,7 @@
   const $=id=>document.getElementById(id);
   const tracks=[
     {title:'Kabhi Kabhi Aditi',artist:'Rashid Ali · A. R. Rahman',mood:'ash',note:'The original birthday-site song. Starting with a familiar one.',emoji:'☀️',local:true},
-    {title:'Willful (任性)',artist:'Mayday 五月天',mood:'frost',note:'The First Frost opening theme. Proper winter-movie energy.',emoji:'❄️',youtube:'https://www.youtube.com/watch?v=d9ktAt-Gg2k'},
+    {title:'Willful (任性)',artist:'Mayday 五月天',mood:'frost',note:'The First Frost opening theme. Proper winter-movie energy.',emoji:'❄️',youtube:'https://www.youtube.com/watch?v=d9ktAt-Gg2k',embedId:'d9ktAt-Gg2k'},
     {title:'Like a Sunny Day, Like a Rainy Day (像晴天像雨天)',artist:'Silence Wang 汪苏泷',mood:'frost',note:'A little sunshine and rain from The First Frost soundtrack.',emoji:'🌧️'},
     {title:"It's You (是你)",artist:'Li Yuchun 李宇春',mood:'frost',note:'The First Frost ending song. Saving this one for the quiet bit.',emoji:'🌙'},
     {title:'My Dear',artist:'Zhang Yihao 张洢豪',mood:'frost',note:'A softer soundtrack pick, for the winter mood.',emoji:'☁️'},
@@ -59,12 +59,26 @@
     heart.setAttribute('aria-pressed',String(favorites.has(index)));
     const action=document.createElement('a');action.className='frost-track-listen';action.textContent=track.local?'▶ Here':'↗ Listen';
     if(track.local){action.href='#birthday-audio';action.addEventListener('click',e=>{e.preventDefault();const audio=$('birthday-audio');if(audio){audio.play().catch(()=>{});chooseTrack(index)}})}
-    else{setLink(action,youtube(track));action.setAttribute('aria-label','Find '+track.title+' on YouTube');action.addEventListener('click',()=>document.getElementById('birthday-audio')?.pause());}
+    else{setLink(action,youtube(track));action.setAttribute('aria-label','Find '+track.title+' on YouTube');action.addEventListener('click',pauseLocalSong);}
     row.append(main,heart,action);
     return row;
   }
+  // Only verified official videos are embedded. Never fetch or rehost music files.
+  function pauseLocalSong(){
+    const local=$('birthday-audio');
+    // Reuse the existing music button to honor the user's pause preference
+    // and stop the background song before opening a different player.
+    if(local && !local.paused) $('music-button')?.click();
+  }
+  function closeEmbed(){
+    const frame=$('frost-embed-frame');
+    frame.removeAttribute('src'); // Stop YouTube playback when closing / changing tracks
+    $('frost-embed-wrap').hidden=true;
+    $('frost-embed-play').setAttribute('aria-expanded','false');
+  }
   function chooseTrack(index){
     if(index<0||index>=tracks.length)return;
+    if(selected!==index)closeEmbed();
     selected=index;renderSelection();renderList();
   }
   function renderList(){
@@ -98,17 +112,42 @@
       const link=$('frost-listen');link.href='#birthday-audio';link.removeAttribute('target');link.removeAttribute('rel');
     }else setLink($('frost-listen'),youtube(track));
     setLink($('frost-spotify'),spotify(track));
+    const embedButton=$('frost-embed-play');
+    embedButton.hidden=!track.embedId;
+    embedButton.setAttribute('aria-expanded',String(!$('frost-embed-wrap').hidden));
   }
   $('frost-favorite').addEventListener('click',()=>{
     favorites.has(selected)?favorites.delete(selected):favorites.add(selected);
     storeFavorites();renderSelection();renderList();
   });
   $('frost-listen').addEventListener('click',event=>{
-    if(tracks[selected].local){event.preventDefault();$('birthday-audio')?.play().catch(()=>{})}
-    else $('birthday-audio')?.pause(); // prevent two songs playing at once
+    if(tracks[selected].local){
+      event.preventDefault();
+      closeEmbed();
+      $('birthday-audio')?.play().catch(()=>{});
+    }else pauseLocalSong();
   });
+  $('frost-embed-play').addEventListener('click',()=>{
+    const track=tracks[selected];
+    if(!track.embedId)return;
+    pauseLocalSong();
+    const wrap=$('frost-embed-wrap');
+    wrap.hidden=false;
+    const frame=$('frost-embed-frame');
+    // Trusted official Mayday video ID from the static track list.
+    frame.src='https://www.youtube-nocookie.com/embed/'+track.embedId+'?rel=0';
+    $('frost-embed-play').setAttribute('aria-expanded','true');
+  });
+  $('frost-embed-close').addEventListener('click',()=>{
+    closeEmbed();
+    $('frost-embed-play').focus();
+  });
+  new MutationObserver(()=>{
+    if(scene.hidden)closeEmbed();
+  }).observe(scene,{attributes:true,attributeFilter:['hidden']});
   document.querySelectorAll('[data-frost-filter]').forEach(button=>button.addEventListener('click',()=>{
     filter=button.dataset.frostFilter;
+    closeEmbed();
     const list=visibleIndices();
     if(list.length&&!list.includes(selected))selected=list[0];
     renderSelection();renderList();
