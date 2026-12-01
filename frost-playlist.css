@@ -102,3 +102,16 @@
  .frost-current-name{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.frost-flurry{display:none}}
+
+
+/* One simple on-site player; no extra platform selectors or hidden audio hacks. */
+.frost-player-panel{margin:13px 0 5px;padding:9px;background:#f7faff;border:1px solid #b5c7df;border-radius:14px;box-shadow:0 5px 14px #6886af23}
+.frost-player-panel[hidden]{display:none!important}
+.frost-player-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.frost-player-toolbar strong{color:#526b91;font:750 12px/1.35 'DM Sans',Arial,sans-serif;overflow-wrap:anywhere;min-width:0}
+.frost-player-toolbar button{flex-shrink:0;min-height:32px;border-radius:9px;border:1px solid #aec2d9;background:#fff;color:#546d92;cursor:pointer;padding:7px 10px;font:750 11px/1.2 'DM Sans',Arial,sans-serif}
+#frost-player-frame{display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;border-radius:11px;background:#141f33}
+.frost-player-help{font:600 11px/1.45 'DM Sans',Arial,sans-serif;color:#75849d;margin:10px 0 4px}
+.frost-player-fallback{display:inline-block;color:#55739f;font:750 11px/1.5 'DM Sans',Arial,sans-serif;text-underline-offset:2px}
+.frost-player-toolbar button:focus-visible,.frost-player-fallback:focus-visible{outline:3px solid #f3b277;outline-offset:3px}
+@media(max-width:790px){.frost-player-panel{padding:8px}#frost-player-frame{min-height:200px}}
