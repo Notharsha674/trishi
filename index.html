@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="trishi-build" content="2026-12-01-v14-frost-player" />
+  <meta name="trishi-build" content="2026-12-01-v15-device-audio-player" />
   <meta name="theme-color" content="#c93d24" />
   <meta name="description" content="A tiny, very dramatic birthday surprise for Trishi!" />
   <title>For Trishi 💌 | A Birthday Surprise</title>
@@ -15,12 +15,13 @@
   <link rel="stylesheet" href="minigames.css?v=1" />
   <link rel="stylesheet" href="arcade-plus.css?v=1" />
   <link rel="stylesheet" href="responses.css?v=1" />
-  <link rel="stylesheet" href="frost-playlist.css?v=2" />
+  <link rel="stylesheet" href="frost-playlist.css?v=3" />
   <script src="script.js?v=9" defer></script>
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
   <script src="frost-playlist.js?v=2" defer></script>
+  <script src="frost-local-player.js?v=1" defer></script>
   <script src="response-config.js?v=3" defer></script>
   <script src="response-submit.js?v=3" defer></script>
 </head>
@@ -506,7 +507,7 @@
         <h1 class="frost-visually-hidden">Trishi's playlist</h1>
         <div class="frost-content">
           <article class="frost-feature" aria-label="Selected track">
-            <div class="frost-feature-kicker" id="frost-selected-index">TRACK 01 / 12</div>
+            <div class="frost-feature-kicker" id="frost-selected-index">TRACK 01 / 14</div>
             <div class="frost-cover"><span id="frost-selected-emoji" aria-hidden="true">❄</span></div>
             <span class="frost-genre" id="frost-selected-genre">ASH'S PICKS</span>
             <h2 class="frost-current-name" id="frost-selected-title">Kabhi Kabhi Aditi</h2>
@@ -525,12 +526,29 @@
               <button type="button" id="frost-favorite" class="frost-btn alt" aria-pressed="false">♡ Save favourite</button>
               <button type="button" id="frost-next" class="frost-btn alt">Next pick →</button>
             </div>
-            <p class="frost-notice">External tracks open on YouTube or Spotify. The site doesn't upload or stream their audio; your existing birthday song stays available.</p>
+            <div class="frost-device-player" aria-label="Play files from this device">
+              <h3>🎧 Play audio from your device</h3>
+              <p>Choose songs you already have permission to use. They play locally in this browser — nothing is uploaded to GitHub or Ash.</p>
+              <label class="frost-file-label" for="frost-file-picker">＋ Choose audio files (MP3 / M4A)</label>
+              <input id="frost-file-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" multiple>
+              <p id="frost-file-status" class="frost-file-status" role="status" aria-live="polite">No device files loaded yet. The original birthday song and streaming links still work.</p>
+              <div class="frost-local-controls" role="group" aria-label="On-device playlist controls">
+                <button type="button" id="frost-local-prev" aria-label="Previous loaded song">⏮</button>
+                <button type="button" id="frost-local-toggle">▶ Play selected</button>
+                <button type="button" id="frost-local-next" aria-label="Next loaded song">⏭</button>
+                <button type="button" id="frost-use-birthday">Original song</button>
+              </div>
+              <audio id="frost-local-audio" controls preload="metadata" aria-label="Audio selected from this device"></audio>
+              <label class="frost-assign-label" for="frost-assign-picker">Unrecognized filename? Attach a file to the highlighted song:</label>
+              <input id="frost-assign-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">
+              <p class="frost-file-hint">Files stay in your browser session. On another phone, the person must choose their own files, or use the official streaming links above.</p>
+            </div>
+            <p class="frost-notice">Spotify / YouTube links open official services; the site's existing birthday song stays available.</p>
           </article>
           <article class="frost-tracks-box">
             <div class="frost-tracks-heading">
               <h2 id="frost-list-name">Entire mix</h2>
-              <span class="frost-count" id="frost-count">12 of 12 tracks</span>
+              <span class="frost-count" id="frost-count">14 of 14 tracks</span>
             </div>
             <div class="frost-filters" role="group" aria-label="Filter playlist by mood">
               <button type="button" class="frost-filter active" data-frost-filter="all" aria-pressed="true">All</button>
@@ -552,7 +570,7 @@
           </article>
         </div>
         <footer class="frost-footer">
-          <small>12 songs · a little winter mood · by ash ♡</small>
+          <small>14 songs · a little winter mood · by ash ♡</small>
           <button type="button" class="frost-back" data-go="gifts">← Back to gifts</button>
         </footer>
       </div>
