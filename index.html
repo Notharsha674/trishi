@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="trishi-build" content="2026-12-01-v15-device-audio-player" />
+  <meta name="trishi-build" content="2026-12-01-v17-apple-preview" />
   <meta name="theme-color" content="#c93d24" />
   <meta name="description" content="A tiny, very dramatic birthday surprise for Trishi!" />
   <title>For Trishi 💌 | A Birthday Surprise</title>
@@ -15,13 +15,13 @@
   <link rel="stylesheet" href="minigames.css?v=1" />
   <link rel="stylesheet" href="arcade-plus.css?v=1" />
   <link rel="stylesheet" href="responses.css?v=1" />
-  <link rel="stylesheet" href="frost-playlist.css?v=4" />
+  <link rel="stylesheet" href="frost-playlist.css?v=5" />
   <script src="script.js?v=10" defer></script>
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
-  <script src="frost-playlist.js?v=5" defer></script>
-  <script src="frost-local-player.js?v=2" defer></script>
+  <script src="frost-playlist.js?v=6" defer></script>
+  <script src="frost-local-player.js?v=3" defer></script>
   <script src="response-config.js?v=3" defer></script>
   <script src="response-submit.js?v=3" defer></script>
 </head>
@@ -518,6 +518,15 @@
               <a id="frost-spotify" class="frost-link alt" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
               <a id="frost-youtube-direct" class="frost-link alt" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" hidden>↗ Open on YouTube</a>
               <button type="button" id="frost-embed-play" class="frost-btn alt" hidden>▶ Watch here</button>
+              <button type="button" id="frost-apple-play" class="frost-btn frost-apple-button" hidden>♫ Ad-free preview</button>
+            </div>
+            <div id="frost-apple-wrap" class="frost-apple-wrap" hidden>
+              <div class="frost-embed-bar">
+                <span>Apple Music · short preview, or full song for subscribers</span>
+                <button type="button" id="frost-apple-close" aria-label="Close Apple Music player">✕ Close</button>
+              </div>
+              <iframe id="frost-apple-frame" title="Official Apple Music embedded player" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay *; encrypted-media *" allowfullscreen></iframe>
+              <a id="frost-apple-direct" href="https://music.apple.com" target="_blank" rel="noopener noreferrer">Open song in Apple Music</a>
             </div>
             <div id="frost-embed-wrap" class="frost-embed-wrap" hidden>
               <div class="frost-embed-bar"><span>YouTube embedded player</span><button type="button" id="frost-embed-close" aria-label="Close embedded video">✕ Close</button></div>
@@ -544,7 +553,7 @@
               <input id="frost-assign-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">
               <p class="frost-file-hint">Files stay in your browser session. On another phone, the person must choose their own files, or use the official streaming links above.</p>
             </div>
-            <p class="frost-notice">Spotify / YouTube links open official services; the site's existing birthday song stays available.</p>
+            <p class="frost-notice">Apple Music offers an ad-free preview here (usually around 30 seconds); full songs require an Apple Music subscription. YouTube and Spotify links remain available. The existing birthday song is unchanged.</p>
           </article>
           <article class="frost-tracks-box">
             <div class="frost-tracks-heading">
