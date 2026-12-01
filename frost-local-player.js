@@ -207,10 +207,8 @@ document.getElementById('frost-playlist')?.addEventListener('frost-track-selecte
 });
 /* Streaming buttons pause local playback and suppress automatic background restarts. */
 function handleExternalClick(e){
-  if(e.target.closest('.frost-track-listen, #frost-spotify, #frost-embed-play')){
+  if(e.target.closest('.frost-track-listen, #frost-spotify, #frost-youtube-direct, #frost-embed-play')){
     // The original birthday audio is handled by the playlist's existing code.
-    const link=e.target.closest('a');
-    // A streaming link does not represent a local audio file.
     pauseLocal();
     // Streaming player is not the device-local audio player.
     // Keep the existing music button attached to the original song.
