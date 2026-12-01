@@ -41,6 +41,10 @@ function identify(file){
   if(/\bsafarnama\b/.test(t))return 10;
   if(/alag aasmaan/.test(t))return 11;
   if(/kabhi kabhi aditi/.test(t))return 0;
+  if(/\bkasoor\b/.test(t))return 14;
+  if(/\bkhoj\b|passing by/.test(t))return 15;
+  if(/\biktara\b/.test(t))return 16;
+  if(/\bbaarishein\b/.test(t))return 17;
   return -1;
 }
 function isAudioFile(f){
@@ -150,6 +154,7 @@ async function playSelected(){
   }
   if(currentAudioIndex!==index)setSourceForSelection();
   window.TRISHI_FROST_LOCAL_ACTIVE=true;
+  window.TRISHI_STREAM_ACTIVE=false;
   pauseOriginal();
   audio.volume=Number($('volume-slider')?.value||44)/100;
   try{
@@ -162,8 +167,10 @@ async function playSelected(){
 function restoreOriginal(){
   pauseLocal();
   window.TRISHI_FROST_LOCAL_ACTIVE=false;
+  window.TRISHI_STREAM_ACTIVE=false;
   if(songTip)songTip.textContent=originalTip;
-  original?.play().catch(()=>status('Click the regular birthday music button to start the original song.'));
+  if(window.TrishiMusic?.resumeBirthday)window.TrishiMusic.resumeBirthday();
+  else original?.play().catch(()=>status('Click the regular birthday music button to start the original song.'));
   status('Switched to the original birthday song.');
   updateControls();
 }
