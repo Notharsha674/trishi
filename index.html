@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="trishi-build" content="2026-11-26-v12-14-arcade-games" />
+  <meta name="trishi-build" content="2026-12-01-v13-frost-mix" />
   <meta name="theme-color" content="#c93d24" />
   <meta name="description" content="A tiny, very dramatic birthday surprise for Trishi!" />
   <title>For Trishi 💌 | A Birthday Surprise</title>
@@ -15,10 +15,12 @@
   <link rel="stylesheet" href="minigames.css?v=1" />
   <link rel="stylesheet" href="arcade-plus.css?v=1" />
   <link rel="stylesheet" href="responses.css?v=1" />
+  <link rel="stylesheet" href="frost-playlist.css?v=1" />
   <script src="script.js?v=9" defer></script>
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
+  <script src="frost-playlist.js?v=1" defer></script>
   <script src="response-config.js?v=3" defer></script>
   <script src="response-submit.js?v=3" defer></script>
 </head>
@@ -27,6 +29,7 @@
   <nav class="quick-nav" aria-label="Quick navigation">
     <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-options">☰ Menu</button>
     <button type="button" class="jump-games" data-go="fun" aria-label="Open mini-games">🎮 Games</button>
+    <button type="button" class="jump-frost" data-go="frost-playlist">❄ Playlist</button>
     <div class="nav-options" id="nav-options" hidden>
       <button type="button" data-go="welcome">Start</button>
       <button type="button" data-go="gifts">Gifts</button>
@@ -34,6 +37,7 @@
       <button type="button" data-go="letter">Note</button>
       <button type="button" data-go="final">Final wish</button>
       <button type="button" data-go="fun">Fun Zone 🎮</button>
+      <button type="button" data-go="frost-playlist">Yeon’s Frost Mix ❄</button>
       <button type="button" data-go="send-answers">Share results with Ash</button>
     </div>
   </nav>
@@ -90,6 +94,7 @@
           <button type="button" class="gift" data-go="letter" aria-label="Open gift three, letter"><img src="assets/gift3.png" alt="Pink gift box with red bow"/><span class="gift-label">gift 3</span></button>
         </div>
         <button type="button" class="fun-link" data-go="fun">🎮 PLAY MINI GAMES</button>
+        <button type="button" class="frost-gift-link" data-go="frost-playlist">❄ HER PLAYLIST</button>
         <div class="gift-caption">CHOOSE A GIFT</div>
         <button type="button" class="next-arrow gift-next" data-go="final" aria-label="See final wish">❯</button>
       </div>
@@ -477,8 +482,77 @@
           </div>
         </div>
         <footer class="fun-footer">
+          <button type="button" class="fun-return" data-go="frost-playlist">❄ Playlist</button>
           <button type="button" class="fun-return" data-go="send-answers">Send selected results to Ash</button>
           <button type="button" class="fun-return" data-go="gifts">← Back to gifts</button>
+        </footer>
+      </div>
+    </section>
+
+
+    <!-- A little The First Frost energy, with links to licensed music services. -->
+    <section class="scene frost-scene" id="frost-playlist" aria-label="Yeon's Frost Mix playlist" hidden>
+      <div class="frost-sheet">
+        <div class="frost-glow" aria-hidden="true"></div>
+        <div class="frost-flurry" aria-hidden="true">
+          <span style="--flake-x:8%;--flake-size:20px;--flake-delay:15s;--flake-start:-9s">❄</span>
+          <span style="--flake-x:20%;--flake-size:13px;--flake-delay:12s;--flake-start:-5s">✧</span>
+          <span style="--flake-x:31%;--flake-size:17px;--flake-delay:17s;--flake-start:-13s">❄</span>
+          <span style="--flake-x:47%;--flake-size:12px;--flake-delay:10s;--flake-start:-6s">✦</span>
+          <span style="--flake-x:64%;--flake-size:18px;--flake-delay:15s;--flake-start:-2s">❄</span>
+          <span style="--flake-x:82%;--flake-size:12px;--flake-delay:13s;--flake-start:-8s">✧</span>
+          <span style="--flake-x:94%;--flake-size:16px;--flake-delay:18s;--flake-start:-11s">❄</span>
+        </div>
+        <header class="frost-top">
+          <p class="frost-kicker">a mixtape from ash · for trishi</p>
+          <h1 class="frost-title">Yeon's <em>Frost Mix</em> ❄</h1>
+          <p class="frost-subtitle">A little The First Frost, a little road-trip energy. Bestie playlist, not a filmy speech.</p>
+        </header>
+        <div class="frost-content">
+          <article class="frost-feature" aria-label="Selected track">
+            <div class="frost-feature-kicker" id="frost-selected-index">TRACK 01 / 12</div>
+            <div class="frost-cover"><span id="frost-selected-emoji" aria-hidden="true">❄</span></div>
+            <span class="frost-genre" id="frost-selected-genre">ASH'S PICKS</span>
+            <h2 class="frost-current-name" id="frost-selected-title">Kabhi Kabhi Aditi</h2>
+            <p class="frost-current-artist" id="frost-selected-artist">Rashid Ali · A. R. Rahman</p>
+            <p class="frost-current-note" id="frost-selected-note">First song on the list.</p>
+            <div class="frost-main-actions">
+              <a id="frost-listen" class="frost-link" href="#birthday-audio">▶ Play the birthday song</a>
+              <a id="frost-spotify" class="frost-link alt" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
+            </div>
+            <div class="frost-main-actions">
+              <button type="button" id="frost-favorite" class="frost-btn alt" aria-pressed="false">♡ Save favourite</button>
+              <button type="button" id="frost-next" class="frost-btn alt">Next pick →</button>
+            </div>
+            <p class="frost-notice">External tracks open on YouTube or Spotify. The site doesn't upload or stream their audio; your existing birthday song stays available.</p>
+          </article>
+          <article class="frost-tracks-box">
+            <div class="frost-tracks-heading">
+              <h2 id="frost-list-name">Entire mix</h2>
+              <span class="frost-count" id="frost-count">12 of 12 tracks</span>
+            </div>
+            <div class="frost-filters" role="group" aria-label="Filter playlist by mood">
+              <button type="button" class="frost-filter active" data-frost-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="frost-filter" data-frost-filter="frost" aria-pressed="false">❄ OST</button>
+              <button type="button" class="frost-filter" data-frost-filter="ash" aria-pressed="false">🎧 Ash picks</button>
+              <button type="button" class="frost-filter" data-frost-filter="chill" aria-pressed="false">☁ Chill</button>
+              <button type="button" class="frost-filter" data-frost-filter="favorites" aria-pressed="false">♡ Saved</button>
+            </div>
+            <div class="frost-tools">
+              <button type="button" id="frost-shuffle" class="frost-btn">🔀 Surprise pick</button>
+              <button type="button" id="frost-copy" class="frost-btn alt">Copy tracklist</button>
+              <button type="button" id="frost-snow-toggle" class="frost-btn alt" aria-pressed="true">❄ Snow on</button>
+            </div>
+            <div id="frost-list-scroll" class="frost-list">
+              <div id="frost-tracks" role="list" aria-label="Curated playlist tracks"></div>
+              <p class="frost-empty" id="frost-empty" hidden>No saved favourites yet. Tap ♡ beside a song.</p>
+            </div>
+            <p class="frost-pick-message" id="frost-pick-message" role="status" aria-live="polite"></p>
+          </article>
+        </div>
+        <footer class="frost-footer">
+          <small>12 songs · a little winter mood · by ash ♡</small>
+          <button type="button" class="frost-back" data-go="gifts">← Back to gifts</button>
         </footer>
       </div>
     </section>
