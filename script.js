@@ -246,12 +246,21 @@ const musicLabel=document.getElementById('music-label');
 let userStoppedMusic=false;
 birthdayAudio.volume=0.44;
 function updateMusicButton(){
+  const localAudio=document.getElementById('frost-local-audio');
+  if(window.TRISHI_FROST_LOCAL_ACTIVE && localAudio){
+    const active=!localAudio.paused;
+    musicLabel.textContent=active?'Pause playlist':'Play playlist';
+    musicButton.setAttribute('aria-label',active?'Pause selected playlist song':'Play selected playlist song');
+    musicButton.setAttribute('aria-pressed',String(active));
+    return;
+  }
   const active=!birthdayAudio.paused;
   musicLabel.textContent=active?'Pause song':'Play song';
   musicButton.setAttribute('aria-label',active?'Pause birthday song':'Play birthday song');
   musicButton.setAttribute('aria-pressed',String(active));
 }
 function playBirthdayMusic(){
+  if(window.TRISHI_FROST_LOCAL_ACTIVE)return;
   const attempted=birthdayAudio.play();
   if(attempted?.catch)attempted.catch(()=>{
     updateMusicButton();
@@ -262,6 +271,15 @@ function playBirthdayMusic(){
   });
 }
 musicButton.addEventListener('click',()=>{
+  if(window.TRISHI_FROST_LOCAL_ACTIVE){
+    const localAudio=document.getElementById('frost-local-audio');
+    if(localAudio && localAudio.hasAttribute('src')){
+      if(localAudio.paused)localAudio.play().catch(()=>{});
+      else localAudio.pause();
+    }
+    updateMusicButton();
+    return;
+  }
   if(birthdayAudio.paused){userStoppedMusic=false;playBirthdayMusic();}
   else{userStoppedMusic=true;birthdayAudio.pause();}
 });
@@ -270,6 +288,7 @@ document.querySelectorAll('button[data-go]').forEach(button=>{
 });
 birthdayAudio.addEventListener('play',updateMusicButton);
 birthdayAudio.addEventListener('pause',updateMusicButton);
+window.addEventListener('trishi-frost-local-state',updateMusicButton);
 birthdayAudio.addEventListener('error',()=>{
   musicLabel.textContent='Audio unavailable';
   musicButton.title='Song could not load. Check the audio file.';
@@ -278,6 +297,7 @@ updateMusicButton();
 
 // Browsers often block sound on page load. The first tap anywhere unlocks it.
 function startMusicOnInteraction(event){
+  if(window.TRISHI_FROST_LOCAL_ACTIVE)return;
   if(userStoppedMusic || !birthdayAudio.paused) return;
   if(event.target?.closest?.('#music-button')) return; // music button handles itself
   playBirthdayMusic();
