@@ -8,9 +8,9 @@
   const tracks=[
     {title:'Kabhi Kabhi Aditi',artist:'Rashid Ali · A. R. Rahman',mood:'ash',note:'The original birthday-site song. Starting with a familiar one.',emoji:'☀️',local:true,appleId:'1121136870'},
     {title:'Willful (任性)',artist:'Mayday 五月天',mood:'frost',note:'The First Frost opening theme. Proper winter-movie energy.',emoji:'❄️',youtube:'https://www.youtube.com/watch?v=d9ktAt-Gg2k',embedId:'d9ktAt-Gg2k',appleId:'1787701119'},
-    {title:'Like a Sunny Day, Like a Rainy Day (像晴天像雨天)',artist:'Silence Wang 汪苏泷',mood:'frost',note:'A little sunshine and rain from The First Frost soundtrack.',emoji:'🌧️'},
-    {title:"It's You (是你)",artist:'Li Yuchun 李宇春',mood:'frost',note:'The First Frost ending song. Saving this one for the quiet bit.',emoji:'🌙'},
-    {title:'My Dear',artist:'Zhang Yihao 张洢豪',mood:'frost',note:'A softer soundtrack pick, for the winter mood.',emoji:'☁️'},
+    {title:'Like a Sunny Day, Like a Rainy Day (像晴天像雨天)',artist:'Silence Wang 汪苏泷',mood:'frost',note:'A little sunshine and rain from The First Frost soundtrack.',emoji:'🌧️',embedId:'yg83905Niyo'},
+    {title:"It's You (是你)",artist:'Li Yuchun 李宇春',mood:'frost',note:'The First Frost ending song. Saving this one for the quiet bit.',emoji:'🌙',embedId:'krZKMf74t7M',appleId:'1796520817'},
+    {title:'My Dear',artist:'Zhang Yihao 张洢豪',mood:'frost',note:'A softer soundtrack pick, for the winter mood.',emoji:'☁️',embedId:'KKoA_24G-aQ',appleId:'1796521013'},
     {title:'Ilahi',artist:'Arijit Singh',mood:'ash',note:'For travel plans, random adventures and absolutely no schedule.',emoji:'🚗',embedId:'fdubeMFwuGs',appleId:'1070912815'},
     {title:'Love You Zindagi',artist:'Jasleen Royal',mood:'ash',note:'Reminder to enjoy the little stuff. Birthday homework done.',emoji:'🌼',embedId:'bw7bVpI5VcM',appleId:'1176102268'},
     {title:'Khaabon Ke Parinday',artist:'Mohit Chauhan · Alyssa Mendonsa',mood:'ash',note:'Windows down, headphones on, zero serious conversations.',emoji:'🛣️',embedId:'R0XjwtP_iTY',appleId:'1116365491'},
@@ -19,7 +19,11 @@
     {title:'Safarnama',artist:'Lucky Ali',mood:'chill',note:'For when life needs a small change of scenery.',emoji:'🌿',embedId:'7mTDBsdfw88',appleId:'1071074691'},
     {title:'Alag Aasmaan',artist:'Anuv Jain',mood:'chill',note:'Quiet headphones, cool evening, and a little space to think.',emoji:'🌌',embedId:'i1IDh_ZoJgI',appleId:'1710154601'},
     {title:"It's You",artist:'Ali Gatie',mood:'chill',note:'Bonus track from the files Ash picked. Not the Li Yuchun soundtrack song.',emoji:'🎙️',embedId:'PXGycbkbtW0',appleId:'1741493313'},
-    {title:'My Dear',artist:'Element Eleéeh',mood:'chill',note:'Bonus track from the files Ash picked. Not the Zhang Yihao soundtrack song.',emoji:'✨',embedId:'g0dNcA7c188'}
+    {title:'My Dear',artist:'Element Eleéeh',mood:'chill',note:'Bonus track from the files Ash picked. Not the Zhang Yihao soundtrack song.',emoji:'✨',embedId:'g0dNcA7c188'},
+    {title:'Kasoor',artist:'Prateek Kuhad',mood:'chill',note:'A soft indie track for a quiet evening.',emoji:'🎨',embedId:'BmUe3-sfr7E'},
+    {title:'Khoj (Passing By)',artist:'When Chai Met Toast',mood:'ash',note:'Easy-going road-trip music. No big speech necessary.',emoji:'🚌',embedId:'LMEdbBK4bk0'},
+    {title:'Iktara',artist:'Kavita Seth · Amit Trivedi',mood:'chill',note:'Old-school calm, rainy afternoon vibes.',emoji:'🪕',embedId:'ZlOZktsODpA'},
+    {title:'Baarishein (Acoustic)',artist:'Anuv Jain',mood:'chill',note:'The acoustic version, for the rainy-night playlist.',emoji:'☔',embedId:'NLKwRW2y-sg'}
   ];
   const names={all:'Entire mix',frost:'The First Frost OST',ash:"Ash's picks",chill:'Chill corner',favorites:'Saved favourites'};
   let filter='all',selected=0,snowEnabled=true;
@@ -59,31 +63,33 @@
       storeFavorites();renderList();renderSelection();
     },(favorites.has(index)?'Remove ':'Save ')+track.title+' favourite');
     heart.setAttribute('aria-pressed',String(favorites.has(index)));
-    const action=document.createElement('a');action.className='frost-track-listen';action.textContent=track.local?'▶ Here':'↗ Listen';
-    if(track.local){action.href='#birthday-audio';action.addEventListener('click',e=>{e.preventDefault();const audio=$('birthday-audio');if(audio){audio.play().catch(()=>{});chooseTrack(index)}})}
-    else if(track.embedId){
-      action.textContent='▶ Play here';
-      action.href='#frost-embed-wrap';
-      action.setAttribute('aria-label','Play '+track.title+' using the official embedded YouTube player');
-      action.addEventListener('click',event=>{
-        event.preventDefault();
-        chooseTrack(index);
-        $('frost-embed-play').click();
-      });
-    }else{
-      setLink(action,youtube(track));
-      action.setAttribute('aria-label','Find '+track.title+' on YouTube');
-      action.addEventListener('click',pauseLocalSong);
-    }
+    const action=createButton(track.local?'▶ Original':'▶ Listen here','frost-track-listen',()=>listenHere(index),'Listen to '+track.title+' on this website');
     row.append(main,heart,action);
     return row;
   }
   // Only checked video IDs are embedded through YouTube. No audio is rehosted.
   function pauseLocalSong(){
-    const local=$('birthday-audio');
-    // Reuse the existing music button to honor the user's pause preference
-    // and stop the background song before opening a different player.
-    if(local && !local.paused) $('music-button')?.click();
+    if(window.TrishiMusic?.pauseForPlaylist)window.TrishiMusic.pauseForPlaylist();
+    else $('birthday-audio')?.pause();
+  }
+  function streamStatus(message){
+    const status=$('frost-stream-status');
+    if(status)status.textContent=message;
+  }
+  function listenHere(index){
+    if(!tracks[index])return;
+    chooseTrack(index);
+    const track=tracks[index];
+    if(track.local){
+      closeEmbed();closeApple();
+      if(window.TrishiMusic?.resumeBirthday)window.TrishiMusic.resumeBirthday();
+      else $('birthday-audio')?.play().catch(()=>{});
+      streamStatus('Original birthday song selected.');
+      return;
+    }
+    if(track.embedId){$('frost-embed-play').click();return;}
+    if(track.appleId){$('frost-apple-play').click();return;}
+    streamStatus('An in-page player is not available for this track. Use the music-service link.');
   }
   function closeEmbed(){
     const frame=$('frost-embed-frame');
@@ -127,7 +133,7 @@
     const heart=$('frost-favorite');
     heart.textContent=favorites.has(selected)?'♥ Saved':'♡ Save favourite';
     heart.setAttribute('aria-pressed',String(favorites.has(selected)));
-    $('frost-listen').textContent=track.local?'▶ Play the birthday song':track.embedId?'▶ Play here':'↗ Find on YouTube';
+    $('frost-listen').textContent=track.local?'▶ Original birthday song':'▶ Listen here';
     if(track.local){
       const link=$('frost-listen');link.href='#birthday-audio';link.removeAttribute('target');link.removeAttribute('rel');
     }else if(track.embedId){
@@ -154,14 +160,8 @@
     storeFavorites();renderSelection();renderList();
   });
   $('frost-listen').addEventListener('click',event=>{
-    if(tracks[selected].local){
-      event.preventDefault();
-      closeEmbed();closeApple();
-      $('birthday-audio')?.play().catch(()=>{});
-    }else if(tracks[selected].embedId){
-      event.preventDefault();
-      $('frost-embed-play').click();
-    }else pauseLocalSong();
+    event.preventDefault();
+    listenHere(selected);
   });
   $('frost-embed-play').addEventListener('click',()=>{
     const track=tracks[selected];
@@ -172,8 +172,10 @@
     wrap.hidden=false;
     const frame=$('frost-embed-frame');
     // Trusted official Mayday video ID from the static track list.
-    frame.src='https://www.youtube-nocookie.com/embed/'+track.embedId+'?rel=0&autoplay=1&playsinline=1';
+    frame.src='https://www.youtube.com/embed/'+track.embedId+'?rel=0&autoplay=1&playsinline=1&origin='+encodeURIComponent(location.origin);
     $('frost-embed-play').setAttribute('aria-expanded','true');
+    streamStatus('Opening '+track.title+' here. If YouTube blocks the player, use “Open on YouTube”.');
+    requestAnimationFrame(()=>wrap.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}));
   });
   $('frost-embed-close').addEventListener('click',()=>{
     closeEmbed();
@@ -189,6 +191,8 @@
     // subscription, full playback for signed-in subscribers.
     $('frost-apple-frame').src='https://embed.music.apple.com/us/song/'+track.appleId;
     $('frost-apple-play').setAttribute('aria-expanded','true');
+    streamStatus('Apple Music preview selected. Full playback may require a subscription.');
+    requestAnimationFrame(()=>$('frost-apple-wrap').scrollIntoView({behavior:'smooth',block:'nearest'}));
   });
   $('frost-apple-close').addEventListener('click',()=>{
     closeApple();
@@ -234,6 +238,43 @@
     $('frost-snow-toggle').setAttribute('aria-pressed',String(snowEnabled));
     $('frost-snow-toggle').textContent=snowEnabled?'❄ Snow on':'☀ Snow off';
   });
+  // Friendly local Song Duel: votes never leave this browser.
+  const duelKey='trishi-frost-duel-v1';
+  let duelScores={};
+  try{
+    const raw=JSON.parse(localStorage.getItem(duelKey)||'{}');
+    if(raw && typeof raw==='object' && !Array.isArray(raw))duelScores=raw;
+  }catch{}
+  let duelPair=[];
+  function drawDuel(){
+    const pool=tracks.map((_,i)=>i).filter(i=>i!==0);
+    if(pool.length<2)return;
+    const a=pool[Math.floor(Math.random()*pool.length)];
+    const others=pool.filter(i=>i!==a);
+    const b=others[Math.floor(Math.random()*others.length)];
+    duelPair=[a,b];
+    [0,1].forEach((n)=>{
+      const track=tracks[duelPair[n]];
+      const btn=$(n===0?'frost-duel-a':'frost-duel-b');
+      btn.textContent=track.emoji+' '+track.title;
+      btn.setAttribute('aria-label','Vote for '+track.title);
+    });
+  }
+  function vote(n){
+    const index=duelPair[n];
+    if(index===undefined)return;
+    duelScores[index]=(Number(duelScores[index])||0)+1;
+    try{localStorage.setItem(duelKey,JSON.stringify(duelScores))}catch{}
+    chooseTrack(index);
+    const leading=Object.entries(duelScores).sort((a,b)=>Number(b[1])-Number(a[1]))[0];
+    $('frost-duel-status').textContent='Your pick: '+tracks[index].title+' · '+duelScores[index]+' vote(s). Current top pick: '+tracks[Number(leading[0])].title+'.';
+    drawDuel();
+  }
+  $('frost-duel-a').addEventListener('click',()=>vote(0));
+  $('frost-duel-b').addEventListener('click',()=>vote(1));
+  $('frost-duel-next').addEventListener('click',drawDuel);
+  $('frost-duel-play').addEventListener('click',()=>listenHere(selected));
+  drawDuel();
   // Expose track selection to the device-only audio player. No private data.
   window.TrishiFrostPlaylist=Object.freeze({
     list:tracks.map(t=>({title:t.title,artist:t.artist,mood:t.mood})),
