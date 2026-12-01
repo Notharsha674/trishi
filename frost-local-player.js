@@ -210,9 +210,11 @@ function handleExternalClick(e){
   if(e.target.closest('.frost-track-listen, #frost-spotify, #frost-embed-play')){
     // The original birthday audio is handled by the playlist's existing code.
     const link=e.target.closest('a');
-    const isOriginal=link?.getAttribute('href')==='#birthday-audio';
+    // A streaming link does not represent a local audio file.
     pauseLocal();
-    window.TRISHI_FROST_LOCAL_ACTIVE=!isOriginal;
+    // Streaming player is not the device-local audio player.
+    // Keep the existing music button attached to the original song.
+    window.TRISHI_FROST_LOCAL_ACTIVE=false;
     updateControls();
   }
 }
