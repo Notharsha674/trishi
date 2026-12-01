@@ -129,3 +129,14 @@ This is a static-code integration; confirm the Apple Music embed works in a real
 - All existing gifts, photographs, 14 arcade games, and opt-in private submissions are unchanged.
 
 YouTube/Apple Music player embeds depend on the provider and browser and cannot promise uninterrupted or ad-free full-song playback. No commercial audio files were uploaded to public GitHub Pages.
+
+## Video-ID correction — December 1, 2026
+
+The playlist was showing unrelated videos because some song-to-video IDs were guessed rather than confirmed against titled sources. Corrected five video links:
+- **Like a Sunny Day, Like a Rainy Day — Silence Wang** → `4yoonTVKKHs` (linked from the song's CPOP HOME entry)
+- **It's You — Li Yuchun (The First Frost)** → `EGD-rOV_tM8` (linked from CPOP HOME)
+- **My Dear — Zhang Yihao (The First Frost)** → `9CqyDL3CNTs` (linked from CPOP HOME)
+- **Alag Aasmaan — Anuv Jain** → `vA86QFrXoho` (verified official artist-channel video)
+- **My Dear — Element Eleéeh** → `g0dNcA7c188` (verified official lyric video)
+
+The embedded player now displays the selected song and artist, and the HTML forces a cache refresh for the corrected playlist script. Music playback remains subject to provider availability and embedding restrictions.
