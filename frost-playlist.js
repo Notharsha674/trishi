@@ -13,12 +13,12 @@
     {title:'My Dear',artist:'Zhang Yihao 张洢豪',mood:'frost',note:'A softer soundtrack pick, for the winter mood.',emoji:'☁️'},
     {title:'Ilahi',artist:'Arijit Singh',mood:'ash',note:'For travel plans, random adventures and absolutely no schedule.',emoji:'🚗'},
     {title:'Love You Zindagi',artist:'Jasleen Royal',mood:'ash',note:'Reminder to enjoy the little stuff. Birthday homework done.',emoji:'🌼'},
-    {title:'Khaabon Ke Parinday',artist:'Mohit Chauhan · Alyssa Mendonsa',mood:'ash',note:'Windows down, headphones on, zero serious conversations.',emoji:'🛣️'},
-    {title:'Yaaron',artist:'KK',mood:'ash',note:'One actual friendship anthem. No dramatic speeches needed.',emoji:'🎸'},
-    {title:'Kho Gaye Hum Kahan',artist:'Jasleen Royal · Prateek Kuhad',mood:'chill',note:'The late-night, looking-through-old-photos kind of track.',emoji:'📸'},
-    {title:'Safarnama',artist:'Lucky Ali',mood:'chill',note:'For when life needs a small change of scenery.',emoji:'🌿'},
-    {title:'Alag Aasmaan',artist:'Anuv Jain',mood:'chill',note:'Quiet headphones, cool evening, and a little space to think.',emoji:'🌌'},
-    {title:"It's You",artist:'Ali Gatie',mood:'chill',note:'Bonus track from the files Ash picked. Not the Li Yuchun soundtrack song.',emoji:'🎙️'},
+    {title:'Khaabon Ke Parinday',artist:'Mohit Chauhan · Alyssa Mendonsa',mood:'ash',note:'Windows down, headphones on, zero serious conversations.',emoji:'🛣️',embedId:'R0XjwtP_iTY'},
+    {title:'Yaaron',artist:'KK',mood:'ash',note:'One actual friendship anthem. No dramatic speeches needed.',emoji:'🎸',embedId:'LCfvYo3ILG0'},
+    {title:'Kho Gaye Hum Kahan',artist:'Jasleen Royal · Prateek Kuhad',mood:'chill',note:'The late-night, looking-through-old-photos kind of track.',emoji:'📸',embedId:'vt4jX0iRgCg'},
+    {title:'Safarnama',artist:'Lucky Ali',mood:'chill',note:'For when life needs a small change of scenery.',emoji:'🌿',embedId:'7mTDBsdfw88'},
+    {title:'Alag Aasmaan',artist:'Anuv Jain',mood:'chill',note:'Quiet headphones, cool evening, and a little space to think.',emoji:'🌌',embedId:'i1IDh_ZoJgI'},
+    {title:"It's You",artist:'Ali Gatie',mood:'chill',note:'Bonus track from the files Ash picked. Not the Li Yuchun soundtrack song.',emoji:'🎙️',embedId:'PXGycbkbtW0'},
     {title:'My Dear',artist:'Element Eleéeh',mood:'chill',note:'Bonus track from the files Ash picked. Not the Zhang Yihao soundtrack song.',emoji:'✨'}
   ];
   const names={all:'Entire mix',frost:'The First Frost OST',ash:"Ash's picks",chill:'Chill corner',favorites:'Saved favourites'};
@@ -61,7 +61,20 @@
     heart.setAttribute('aria-pressed',String(favorites.has(index)));
     const action=document.createElement('a');action.className='frost-track-listen';action.textContent=track.local?'▶ Here':'↗ Listen';
     if(track.local){action.href='#birthday-audio';action.addEventListener('click',e=>{e.preventDefault();const audio=$('birthday-audio');if(audio){audio.play().catch(()=>{});chooseTrack(index)}})}
-    else{setLink(action,youtube(track));action.setAttribute('aria-label','Find '+track.title+' on YouTube');action.addEventListener('click',pauseLocalSong);}
+    else if(track.embedId){
+      action.textContent='▶ Play here';
+      action.href='#frost-embed-wrap';
+      action.setAttribute('aria-label','Play '+track.title+' using the official embedded YouTube player');
+      action.addEventListener('click',event=>{
+        event.preventDefault();
+        chooseTrack(index);
+        $('frost-embed-play').click();
+      });
+    }else{
+      setLink(action,youtube(track));
+      action.setAttribute('aria-label','Find '+track.title+' on YouTube');
+      action.addEventListener('click',pauseLocalSong);
+    }
     row.append(main,heart,action);
     return row;
   }
@@ -109,9 +122,13 @@
     const heart=$('frost-favorite');
     heart.textContent=favorites.has(selected)?'♥ Saved':'♡ Save favourite';
     heart.setAttribute('aria-pressed',String(favorites.has(selected)));
-    $('frost-listen').textContent=track.local?'▶ Play the birthday song':'↗ Find on YouTube';
+    $('frost-listen').textContent=track.local?'▶ Play the birthday song':track.embedId?'▶ Play here':'↗ Find on YouTube';
     if(track.local){
       const link=$('frost-listen');link.href='#birthday-audio';link.removeAttribute('target');link.removeAttribute('rel');
+    }else if(track.embedId){
+      const link=$('frost-listen');
+      link.href='#frost-embed-wrap';
+      link.removeAttribute('target');link.removeAttribute('rel');
     }else setLink($('frost-listen'),youtube(track));
     setLink($('frost-spotify'),spotify(track));
     scene.dispatchEvent(new CustomEvent('frost-track-selected',{detail:{index:selected}}));
@@ -128,6 +145,9 @@
       event.preventDefault();
       closeEmbed();
       $('birthday-audio')?.play().catch(()=>{});
+    }else if(tracks[selected].embedId){
+      event.preventDefault();
+      $('frost-embed-play').click();
     }else pauseLocalSong();
   });
   $('frost-embed-play').addEventListener('click',()=>{
@@ -138,7 +158,7 @@
     wrap.hidden=false;
     const frame=$('frost-embed-frame');
     // Trusted official Mayday video ID from the static track list.
-    frame.src='https://www.youtube-nocookie.com/embed/'+track.embedId+'?rel=0';
+    frame.src='https://www.youtube-nocookie.com/embed/'+track.embedId+'?rel=0&autoplay=1&playsinline=1';
     $('frost-embed-play').setAttribute('aria-expanded','true');
   });
   $('frost-embed-close').addEventListener('click',()=>{
