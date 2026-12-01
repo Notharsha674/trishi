@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="trishi-build" content="2026-12-01-v13-frost-mix" />
+  <meta name="trishi-build" content="2026-12-01-v14-frost-player" />
   <meta name="theme-color" content="#c93d24" />
   <meta name="description" content="A tiny, very dramatic birthday surprise for Trishi!" />
   <title>For Trishi 💌 | A Birthday Surprise</title>
@@ -15,12 +15,12 @@
   <link rel="stylesheet" href="minigames.css?v=1" />
   <link rel="stylesheet" href="arcade-plus.css?v=1" />
   <link rel="stylesheet" href="responses.css?v=1" />
-  <link rel="stylesheet" href="frost-playlist.css?v=1" />
+  <link rel="stylesheet" href="frost-playlist.css?v=2" />
   <script src="script.js?v=9" defer></script>
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
-  <script src="frost-playlist.js?v=1" defer></script>
+  <script src="frost-playlist.js?v=2" defer></script>
   <script src="response-config.js?v=3" defer></script>
   <script src="response-submit.js?v=3" defer></script>
 </head>
@@ -503,11 +503,7 @@
           <span style="--flake-x:82%;--flake-size:12px;--flake-delay:13s;--flake-start:-8s">✧</span>
           <span style="--flake-x:94%;--flake-size:16px;--flake-delay:18s;--flake-start:-11s">❄</span>
         </div>
-        <header class="frost-top">
-          <p class="frost-kicker">a mixtape from ash · for trishi</p>
-          <h1 class="frost-title">Yeon's <em>Frost Mix</em> ❄</h1>
-          <p class="frost-subtitle">A little The First Frost, a little road-trip energy. Bestie playlist, not a filmy speech.</p>
-        </header>
+        <h1 class="frost-visually-hidden">Trishi's playlist</h1>
         <div class="frost-content">
           <article class="frost-feature" aria-label="Selected track">
             <div class="frost-feature-kicker" id="frost-selected-index">TRACK 01 / 12</div>
@@ -519,6 +515,11 @@
             <div class="frost-main-actions">
               <a id="frost-listen" class="frost-link" href="#birthday-audio">▶ Play the birthday song</a>
               <a id="frost-spotify" class="frost-link alt" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
+              <button type="button" id="frost-embed-play" class="frost-btn alt" hidden>▶ Watch here</button>
+            </div>
+            <div id="frost-embed-wrap" class="frost-embed-wrap" hidden>
+              <div class="frost-embed-bar"><span>Official video · YouTube</span><button type="button" id="frost-embed-close" aria-label="Close embedded video">✕ Close</button></div>
+              <iframe id="frost-embed-frame" title="Official music video player" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
             </div>
             <div class="frost-main-actions">
               <button type="button" id="frost-favorite" class="frost-btn alt" aria-pressed="false">♡ Save favourite</button>
