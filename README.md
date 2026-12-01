@@ -78,3 +78,19 @@ Five new fully local, replayable mini-games are in the Games tab:
 - **Emoji Decode:** Ten emoji-to-phrase puzzles, shuffled options and a score
 
 This brings the visible game picker to **14 choices**. There's also a **Local Arcade Records** panel showing personal bests stored in the visitor's browser. No scores or typing text are uploaded automatically. The separate opt-in sharing screen can include results from the five new games only after the visitor explicitly selects game scores and sends them. The private Supabase response collection still stays disabled until the owner and invite-code settings are finished.
+
+
+## ❄ Yeon's Frost Mix — new playlist
+
+A small *The First Frost* inspired winter/lilac music corner, reachable from the top **❄ Playlist** button, the Menu, Gifts, or the Fun Zone footer.
+
+It includes 12 curated tracks: the original birthday audio ("Kabhi Kabhi Aditi"), four songs from *The First Frost* soundtrack (including Mayday's official "Willful" theme), and seven Hindi/indie friendship and chill favourites. Features:
+- Filter All / OST / Ash picks / Chill / Saved
+- Shuffle a surprise track and next-track button
+- Save favourites in this browser
+- Copy the selected tracklist
+- Light falling snow with a toggle and reduced-motion support
+- Listening links to YouTube or Spotify; the official Mayday theme points to its official music video
+- Opening external listening links pauses the existing birthday audio to avoid overlapping sound
+
+No third-party songs are hosted, downloaded or auto-streamed. The originally provided birthday song still plays locally using the existing site music player. This playlist does **not** submit listening choices or favourites to Ash's response dashboard.
