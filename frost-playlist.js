@@ -19,7 +19,7 @@
     {title:'Safarnama',artist:'Lucky Ali',mood:'chill',note:'For when life needs a small change of scenery.',emoji:'🌿',embedId:'7mTDBsdfw88',appleId:'1071074691'},
     {title:'Alag Aasmaan',artist:'Anuv Jain',mood:'chill',note:'Quiet headphones, cool evening, and a little space to think.',emoji:'🌌',embedId:'i1IDh_ZoJgI',appleId:'1710154601'},
     {title:"It's You",artist:'Ali Gatie',mood:'chill',note:'Bonus track from the files Ash picked. Not the Li Yuchun soundtrack song.',emoji:'🎙️',embedId:'PXGycbkbtW0',appleId:'1741493313'},
-    {title:'My Dear',artist:'Element Eleéeh',mood:'chill',note:'Bonus track from the files Ash picked. Not the Zhang Yihao soundtrack song.',emoji:'✨',embedId:'g0dNcA7c188'},
+    {title:'My Dear',artist:'Element Eleéeh',mood:'chill',note:'Bonus track from the files Ash picked. Not the Zhang Yihao soundtrack song.',emoji:'✨',embedId:'nOpcfxTq-zY'},
     {title:'Kasoor',artist:'Prateek Kuhad',mood:'chill',note:'A soft indie track for a quiet evening.',emoji:'🎨',embedId:'BmUe3-sfr7E'},
     {title:'Khoj (Passing By)',artist:'When Chai Met Toast',mood:'ash',note:'Easy-going road-trip music. No big speech necessary.',emoji:'🚌',embedId:'LMEdbBK4bk0'},
     {title:'Iktara',artist:'Kavita Seth · Amit Trivedi',mood:'chill',note:'Old-school calm, rainy afternoon vibes.',emoji:'🪕',embedId:'ZlOZktsODpA'},
