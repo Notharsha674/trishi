@@ -63,7 +63,7 @@
       storeFavorites();renderList();renderSelection();
     },(favorites.has(index)?'Remove ':'Save ')+track.title+' favourite');
     heart.setAttribute('aria-pressed',String(favorites.has(index)));
-    const action=createButton(track.local?'▶ Original':'▶ Listen here','frost-track-listen',()=>listenHere(index),'Listen to '+track.title+' on this website');
+    const action=createButton(track.local?'▶ Original':'▶ Listen here','frost-track-listen',()=>listenHere(index),'Listen to '+track.title+' on this device');
     row.append(main,heart,action);
     return row;
   }
@@ -80,16 +80,23 @@
     if(!tracks[index])return;
     chooseTrack(index);
     const track=tracks[index];
-    if(track.local){
-      closeEmbed();closeApple();
-      if(window.TrishiMusic?.resumeBirthday)window.TrishiMusic.resumeBirthday();
-      else $('birthday-audio')?.play().catch(()=>{});
-      streamStatus('Original birthday song selected.');
+    closeEmbed();closeApple();
+    if(window.TrishiLocalAudio?.has(index)){
+      void window.TrishiLocalAudio.play(index);
+      streamStatus('Playing '+track.title+' from your device. No ads, no third-party player.');
       return;
     }
-    if(track.embedId){$('frost-embed-play').click();return;}
-    if(track.appleId){$('frost-apple-play').click();return;}
-    streamStatus('An in-page player is not available for this track. Use the music-service link.');
+    if(track.local){
+      if(window.TrishiMusic?.resumeBirthday)window.TrishiMusic.resumeBirthday();
+      else $('birthday-audio')?.play().catch(()=>{});
+      streamStatus('Playing the original birthday song.');
+      return;
+    }
+    streamStatus('To listen without ads, select your MP3/M4A files below. No music files are sent to GitHub or Ash.');
+    $('frost-file-picker')?.focus();
+    $('frost-file-status').textContent='Choose your MP3 or M4A files above. The selected track will then play here without ads.';
+    const player=$('frost-device-player');
+    if(player)player.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
   }
   function closeEmbed(){
     const frame=$('frost-embed-frame');
@@ -133,19 +140,20 @@
     const heart=$('frost-favorite');
     heart.textContent=favorites.has(selected)?'♥ Saved':'♡ Save favourite';
     heart.setAttribute('aria-pressed',String(favorites.has(selected)));
-    $('frost-listen').textContent=track.local?'▶ Original birthday song':'▶ Listen here';
+    $('frost-listen').textContent=track.local?'▶ Original birthday song':'▶ Listen here · No ads';
     if(track.local){
       const link=$('frost-listen');link.href='#birthday-audio';link.removeAttribute('target');link.removeAttribute('rel');
-    }else if(track.embedId){
-      const link=$('frost-listen');
-      link.href='#frost-embed-wrap';
+    }else{
+      const link=$('frost-listen');link.href='#frost-device-player';
       link.removeAttribute('target');link.removeAttribute('rel');
-    }else setLink($('frost-listen'),youtube(track));
+    }
     setLink($('frost-spotify'),spotify(track));
     const direct=$('frost-youtube-direct');
     direct.hidden=!track.embedId;
     if(track.embedId)setLink(direct,youtube(track));
     scene.dispatchEvent(new CustomEvent('frost-track-selected',{detail:{index:selected}}));
+    const fallback=$('frost-stream-options');
+    if(fallback)fallback.open=false;
     const embedButton=$('frost-embed-play');
     embedButton.hidden=!track.embedId;
     embedButton.setAttribute('aria-expanded',String(!$('frost-embed-wrap').hidden));
@@ -239,43 +247,6 @@
     $('frost-snow-toggle').setAttribute('aria-pressed',String(snowEnabled));
     $('frost-snow-toggle').textContent=snowEnabled?'❄ Snow on':'☀ Snow off';
   });
-  // Friendly local Song Duel: votes never leave this browser.
-  const duelKey='trishi-frost-duel-v1';
-  let duelScores={};
-  try{
-    const raw=JSON.parse(localStorage.getItem(duelKey)||'{}');
-    if(raw && typeof raw==='object' && !Array.isArray(raw))duelScores=raw;
-  }catch{}
-  let duelPair=[];
-  function drawDuel(){
-    const pool=tracks.map((_,i)=>i).filter(i=>i!==0);
-    if(pool.length<2)return;
-    const a=pool[Math.floor(Math.random()*pool.length)];
-    const others=pool.filter(i=>i!==a);
-    const b=others[Math.floor(Math.random()*others.length)];
-    duelPair=[a,b];
-    [0,1].forEach((n)=>{
-      const track=tracks[duelPair[n]];
-      const btn=$(n===0?'frost-duel-a':'frost-duel-b');
-      btn.textContent=track.emoji+' '+track.title;
-      btn.setAttribute('aria-label','Vote for '+track.title);
-    });
-  }
-  function vote(n){
-    const index=duelPair[n];
-    if(index===undefined)return;
-    duelScores[index]=(Number(duelScores[index])||0)+1;
-    try{localStorage.setItem(duelKey,JSON.stringify(duelScores))}catch{}
-    chooseTrack(index);
-    const leading=Object.entries(duelScores).sort((a,b)=>Number(b[1])-Number(a[1]))[0];
-    $('frost-duel-status').textContent='Your pick: '+tracks[index].title+' · '+duelScores[index]+' vote(s). Current top pick: '+tracks[Number(leading[0])].title+'.';
-    drawDuel();
-  }
-  $('frost-duel-a').addEventListener('click',()=>vote(0));
-  $('frost-duel-b').addEventListener('click',()=>vote(1));
-  $('frost-duel-next').addEventListener('click',drawDuel);
-  $('frost-duel-play').addEventListener('click',()=>listenHere(selected));
-  drawDuel();
   // Expose track selection to the device-only audio player. No private data.
   window.TrishiFrostPlaylist=Object.freeze({
     list:tracks.map(t=>({title:t.title,artist:t.artist,mood:t.mood})),
