@@ -117,3 +117,31 @@
 .frost-embed-bar button{border:1px solid #a9bdd8;border-radius:8px;background:#fff;color:#546c90;padding:7px 9px;font:750 11px 'DM Sans',Arial,sans-serif;cursor:pointer}
 .frost-embed-wrap iframe{width:100%;aspect-ratio:16/9;display:block;border:0;background:#131e32}
 @media(max-width:790px){.frost-content{padding-top:12px}}
+
+
+/* Local-only file selection and native playback controls.
+   Browsers play File object URLs here; absolutely no song uploads. */
+.frost-device-player{margin:14px 0 4px;padding:13px;background:rgba(255,255,255,.68);border:1px solid #b5c7e1;border-radius:14px;box-shadow:0 3px 11px #6c8aac13}
+.frost-device-player h3{font:800 14px/1.3 'DM Sans',Arial,sans-serif;color:#49698f;margin:0 0 6px}
+.frost-device-player p{font:550 11px/1.5 'DM Sans',Arial,sans-serif;color:#637b99;margin:5px 0 8px}
+.frost-file-label{display:inline-flex;min-height:39px;align-items:center;justify-content:center;border:1px solid #6682aa;color:#fff;background:#6d89b4;border-radius:10px;padding:10px 12px;font:800 11px/1.2 'DM Sans',Arial,sans-serif;cursor:pointer}
+.frost-file-label:hover{background:#506f9b}
+.frost-file-label:focus-within{outline:3px solid #e8aa55}
+#frost-file-picker,#frost-assign-picker{display:block;width:100%;max-width:100%;margin:7px 0;font:600 10px/1.4 'DM Sans',Arial,sans-serif;color:#637b9e;overflow:hidden}
+#frost-file-picker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.frost-file-status{font-weight:650!important;color:#516d93!important;overflow-wrap:anywhere}
+.frost-local-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:10px 0}
+.frost-local-controls button{border:1px solid #a4b9d4;border-radius:9px;min-height:39px;padding:8px 11px;color:#526f96;background:#f6f9ff;font:800 11px/1.1 'DM Sans',Arial,sans-serif;cursor:pointer}
+.frost-local-controls button:hover{background:#e3eefc}
+.frost-local-controls button:disabled{opacity:.5;cursor:default}
+.frost-local-controls button:focus-visible{outline:3px solid #e9a95b;outline-offset:2px}
+#frost-local-audio{display:block;width:100%;height:42px;margin:7px 0 10px;accent-color:#718db4}
+.frost-assign-label{display:block;color:#586f95;font:650 10px/1.45 'DM Sans',Arial,sans-serif;margin:8px 0 3px}
+.frost-file-hint{font-size:10px!important;color:#7387a0!important}
+.song-player-tip{max-width:min(25vw,180px);overflow:hidden;text-overflow:ellipsis}
+@media(max-width:790px){
+ .frost-device-player{padding:10px;margin:10px 0}
+ .frost-device-player h3{font-size:13px}
+ .frost-local-controls button{font-size:10px;padding:7px 9px}
+ .song-player-tip{max-width:92px}
+}
