@@ -91,9 +91,14 @@
     $('frost-embed-wrap').hidden=true;
     $('frost-embed-play').setAttribute('aria-expanded','false');
   }
+  function closeApple(){
+    $('frost-apple-frame').removeAttribute('src'); // Stops the remote player
+    $('frost-apple-wrap').hidden=true;
+    $('frost-apple-play').setAttribute('aria-expanded','false');
+  }
   function chooseTrack(index){
     if(index<0||index>=tracks.length)return;
-    if(selected!==index)closeEmbed();
+    if(selected!==index){closeEmbed();closeApple();}
     selected=index;renderSelection();renderList();
   }
   function renderList(){
@@ -138,6 +143,11 @@
     const embedButton=$('frost-embed-play');
     embedButton.hidden=!track.embedId;
     embedButton.setAttribute('aria-expanded',String(!$('frost-embed-wrap').hidden));
+    const appleButton=$('frost-apple-play');
+    appleButton.hidden=!track.appleId;
+    appleButton.setAttribute('aria-expanded',String(!$('frost-apple-wrap').hidden));
+    const appleLink=$('frost-apple-direct');
+    if(track.appleId)setLink(appleLink,'https://music.apple.com/us/song/'+track.appleId);
   }
   $('frost-favorite').addEventListener('click',()=>{
     favorites.has(selected)?favorites.delete(selected):favorites.add(selected);
@@ -146,7 +156,7 @@
   $('frost-listen').addEventListener('click',event=>{
     if(tracks[selected].local){
       event.preventDefault();
-      closeEmbed();
+      closeEmbed();closeApple();
       $('birthday-audio')?.play().catch(()=>{});
     }else if(tracks[selected].embedId){
       event.preventDefault();
@@ -156,6 +166,7 @@
   $('frost-embed-play').addEventListener('click',()=>{
     const track=tracks[selected];
     if(!track.embedId)return;
+    closeApple();
     pauseLocalSong();
     const wrap=$('frost-embed-wrap');
     wrap.hidden=false;
@@ -168,12 +179,27 @@
     closeEmbed();
     $('frost-embed-play').focus();
   });
+  $('frost-apple-play').addEventListener('click',()=>{
+    const track=tracks[selected];
+    if(!track.appleId)return;
+    closeEmbed();
+    pauseLocalSong();
+    $('frost-apple-wrap').hidden=false;
+    // Apple-hosted official preview: typically short without an Apple Music
+    // subscription, full playback for signed-in subscribers.
+    $('frost-apple-frame').src='https://embed.music.apple.com/us/song/'+track.appleId;
+    $('frost-apple-play').setAttribute('aria-expanded','true');
+  });
+  $('frost-apple-close').addEventListener('click',()=>{
+    closeApple();
+    $('frost-apple-play').focus();
+  });
   new MutationObserver(()=>{
-    if(scene.hidden)closeEmbed();
+    if(scene.hidden){closeEmbed();closeApple();}
   }).observe(scene,{attributes:true,attributeFilter:['hidden']});
   document.querySelectorAll('[data-frost-filter]').forEach(button=>button.addEventListener('click',()=>{
     filter=button.dataset.frostFilter;
-    closeEmbed();
+    closeEmbed();closeApple();
     const list=visibleIndices();
     if(list.length&&!list.includes(selected))selected=list[0];
     renderSelection();renderList();
