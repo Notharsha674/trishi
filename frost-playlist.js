@@ -1,0 +1,147 @@
+/* Ash's Frost Mix — a curated listening list, not copyrighted audio hosting.
+   All listening links open official services or search pages. No background analytics. */
+(() => {
+  'use strict';
+  const scene=document.getElementById('frost-playlist');
+  if(!scene)return;
+  const $=id=>document.getElementById(id);
+  const tracks=[
+    {title:'Kabhi Kabhi Aditi',artist:'Rashid Ali · A. R. Rahman',mood:'ash',note:'The original birthday-site song. Starting with a familiar one.',emoji:'☀️',local:true},
+    {title:'Willful (任性)',artist:'Mayday 五月天',mood:'frost',note:'The First Frost opening theme. Proper winter-movie energy.',emoji:'❄️',youtube:'https://www.youtube.com/watch?v=d9ktAt-Gg2k'},
+    {title:'Like a Sunny Day, Like a Rainy Day (像晴天像雨天)',artist:'Silence Wang 汪苏泷',mood:'frost',note:'A little sunshine and rain from The First Frost soundtrack.',emoji:'🌧️'},
+    {title:"It's You (是你)",artist:'Li Yuchun 李宇春',mood:'frost',note:'The First Frost ending song. Saving this one for the quiet bit.',emoji:'🌙'},
+    {title:'My Dear',artist:'Zhang Yihao 张洢豪',mood:'frost',note:'A softer soundtrack pick, for the winter mood.',emoji:'☁️'},
+    {title:'Ilahi',artist:'Arijit Singh',mood:'ash',note:'For travel plans, random adventures and absolutely no schedule.',emoji:'🚗'},
+    {title:'Love You Zindagi',artist:'Jasleen Royal',mood:'ash',note:'Reminder to enjoy the little stuff. Birthday homework done.',emoji:'🌼'},
+    {title:'Khaabon Ke Parinday',artist:'Mohit Chauhan · Alyssa Mendonsa',mood:'ash',note:'Windows down, headphones on, zero serious conversations.',emoji:'🛣️'},
+    {title:'Yaaron',artist:'KK',mood:'ash',note:'One actual friendship anthem. No dramatic speeches needed.',emoji:'🎸'},
+    {title:'Kho Gaye Hum Kahan',artist:'Jasleen Royal · Prateek Kuhad',mood:'chill',note:'The late-night, looking-through-old-photos kind of track.',emoji:'📸'},
+    {title:'Safarnama',artist:'Lucky Ali',mood:'chill',note:'For when life needs a small change of scenery.',emoji:'🌿'},
+    {title:'Alag Aasmaan',artist:'Anuv Jain',mood:'chill',note:'Quiet headphones, cool evening, and a little space to think.',emoji:'🌌'}
+  ];
+  const names={all:'Entire mix',frost:'The First Frost OST',ash:"Ash's picks",chill:'Chill corner',favorites:'Saved favourites'};
+  let filter='all',selected=0,snowEnabled=true;
+  const favKey='trishi-frost-favorites-v1';
+  const saved=()=>{try{const value=JSON.parse(localStorage.getItem(favKey)||'[]');return Array.isArray(value)?value.filter(x=>Number.isInteger(x)&&x>=0&&x<tracks.length):[]}catch{return []}};
+  let favorites=new Set(saved());
+  const storeFavorites=()=>{try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}};
+  const query=t=>t.title+' '+t.artist+(t.mood==='frost'?' The First Frost OST':'');
+  const youtube=t=>t.youtube || 'https://www.youtube.com/results?search_query='+encodeURIComponent(query(t)+' official audio');
+  const spotify=t=>'https://open.spotify.com/search/'+encodeURIComponent(t.title+' '+t.artist);
+  const isIncluded=(track,index)=>filter==='all'||filter==='favorites'&&favorites.has(index)||track.mood===filter;
+  const visibleIndices=()=>tracks.map((t,i)=>isIncluded(t,i)?i:-1).filter(i=>i!==-1);
+
+  function setLink(link,url){
+    link.href=url;
+    link.target='_blank';link.rel='noopener noreferrer';
+  }
+  function createButton(text,cls,onClick,aria){
+    const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;
+    if(aria)b.setAttribute('aria-label',aria);b.addEventListener('click',onClick);return b;
+  }
+  function trackRow(track,index){
+    const row=document.createElement('div');
+    row.className='frost-track'+(selected===index?' is-picked':'');
+    row.setAttribute('role','listitem');
+    const main=createButton('', 'frost-track-pick',()=>chooseTrack(index),'Select '+track.title);
+    const number=document.createElement('span');number.className='frost-number';number.textContent=String(index+1).padStart(2,'0');
+    const emoji=document.createElement('span');emoji.className='frost-track-emoji';emoji.textContent=track.emoji;
+    const info=document.createElement('span');info.className='frost-track-info';
+    const name=document.createElement('strong');name.textContent=track.title;
+    const artist=document.createElement('small');artist.textContent=track.artist;
+    info.append(name,artist);
+    main.append(number,emoji,info);
+    if(selected===index)main.setAttribute('aria-current','true');
+    const heart=createButton(favorites.has(index)?'♥':'♡','frost-heart'+(favorites.has(index)?' liked':''),()=>{
+      favorites.has(index)?favorites.delete(index):favorites.add(index);
+      storeFavorites();renderList();renderSelection();
+    },(favorites.has(index)?'Remove ':'Save ')+track.title+' favourite');
+    heart.setAttribute('aria-pressed',String(favorites.has(index)));
+    const action=document.createElement('a');action.className='frost-track-listen';action.textContent=track.local?'▶ Here':'↗ Listen';
+    if(track.local){action.href='#birthday-audio';action.addEventListener('click',e=>{e.preventDefault();const audio=$('birthday-audio');if(audio){audio.play().catch(()=>{});chooseTrack(index)}})}
+    else{setLink(action,youtube(track));action.setAttribute('aria-label','Find '+track.title+' on YouTube');}
+    row.append(main,heart,action);
+    return row;
+  }
+  function chooseTrack(index){
+    if(index<0||index>=tracks.length)return;
+    selected=index;renderSelection();renderList();
+  }
+  function renderList(){
+    const list=$('frost-tracks');list.replaceChildren();
+    const visible=visibleIndices();
+    const fragment=document.createDocumentFragment();
+    for(const i of visible)fragment.append(trackRow(tracks[i],i));
+    list.append(fragment);
+    $('frost-count').textContent=visible.length+' of '+tracks.length+' tracks';
+    $('frost-list-name').textContent=names[filter]||'Entire mix';
+    $('frost-empty').hidden=visible.length>0;
+    document.querySelectorAll('[data-frost-filter]').forEach(button=>{
+      const on=button.dataset.frostFilter===filter;
+      button.classList.toggle('active',on);
+      button.setAttribute('aria-pressed',String(on));
+    });
+  }
+  function renderSelection(){
+    const track=tracks[selected],number=String(selected+1).padStart(2,'0');
+    $('frost-selected-index').textContent='TRACK '+number+' / '+tracks.length;
+    $('frost-selected-title').textContent=track.title;
+    $('frost-selected-artist').textContent=track.artist;
+    $('frost-selected-note').textContent=track.note;
+    $('frost-selected-emoji').textContent=track.emoji;
+    $('frost-selected-genre').textContent=track.mood==='frost'?'THE FIRST FROST OST':track.mood==='chill'?'SLOW & CHILL':"ASH'S PICKS";
+    const heart=$('frost-favorite');
+    heart.textContent=favorites.has(selected)?'♥ Saved':'♡ Save favourite';
+    heart.setAttribute('aria-pressed',String(favorites.has(selected)));
+    $('frost-listen').textContent=track.local?'▶ Play the birthday song':'↗ Find on YouTube';
+    if(track.local){
+      const link=$('frost-listen');link.href='#birthday-audio';link.removeAttribute('target');link.removeAttribute('rel');
+    }else setLink($('frost-listen'),youtube(track));
+    setLink($('frost-spotify'),spotify(track));
+  }
+  $('frost-favorite').addEventListener('click',()=>{
+    favorites.has(selected)?favorites.delete(selected):favorites.add(selected);
+    storeFavorites();renderSelection();renderList();
+  });
+  $('frost-listen').addEventListener('click',event=>{
+    if(tracks[selected].local){event.preventDefault();$('birthday-audio')?.play().catch(()=>{})}
+    else $('birthday-audio')?.pause(); // prevent two songs playing at once
+  });
+  document.querySelectorAll('[data-frost-filter]').forEach(button=>button.addEventListener('click',()=>{
+    filter=button.dataset.frostFilter;
+    const list=visibleIndices();
+    if(list.length&&!list.includes(selected))selected=list[0];
+    renderSelection();renderList();
+    $('frost-list-scroll').scrollTop=0;
+  }));
+  $('frost-shuffle').addEventListener('click',()=>{
+    const options=visibleIndices();
+    if(!options.length)return;
+    const alternatives=options.filter(i=>i!==selected);
+    chooseTrack((alternatives.length?alternatives:options)[Math.floor(Math.random()*(alternatives.length||options.length))]);
+    $('frost-pick-message').textContent='Random pick: '+tracks[selected].title;
+  });
+  $('frost-next').addEventListener('click',()=>{
+    const visible=visibleIndices();
+    if(!visible.length)return;
+    let idx=visible.indexOf(selected);
+    chooseTrack(visible[(idx+1)%visible.length]);
+    $('frost-pick-message').textContent='Up next: '+tracks[selected].title;
+  });
+  $('frost-copy').addEventListener('click',async()=>{
+    const list=visibleIndices().map((i,n)=>(n+1)+'. '+tracks[i].title+' — '+tracks[i].artist);
+    const str="Yeon's Frost Mix — by Ash\n\n"+list.join('\n')+"\n\nA little The First Frost vibe ❄";
+    try{
+      await navigator.clipboard.writeText(str);
+      $('frost-pick-message').textContent='Tracklist copied!';
+    }catch{
+      $('frost-pick-message').textContent='Select the songs to copy; clipboard unavailable.';
+    }
+  });
+  $('frost-snow-toggle').addEventListener('click',()=>{
+    snowEnabled=!snowEnabled;scene.classList.toggle('frost-snow-off',!snowEnabled);
+    $('frost-snow-toggle').setAttribute('aria-pressed',String(snowEnabled));
+    $('frost-snow-toggle').textContent=snowEnabled?'❄ Snow on':'☀ Snow off';
+  });
+  renderSelection();renderList();
+})();
