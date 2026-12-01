@@ -81,10 +81,9 @@ function setSourceForSelection(){
     return false;
   }
   if(currentAudioIndex!==index||audio.src!==file.url){
-    const wasPlaying=!audio.paused && currentAudioIndex>=0;
     audio.pause();audio.src=file.url;audio.load();
     currentAudioIndex=index;
-    if(wasPlaying)void playSelected();
+    // Changing selection (including Song Duel votes) must not start audio.
   }
   updateControls();
   return true;
@@ -119,6 +118,8 @@ function loadBatch(files){
     if(target<0){unknown.push(file.name);continue}
     if(setMapping(target,file))good++;
   }
+  // Select a loaded file immediately if the birthday track was selected.
+  if(!loaded.has(playlist.selected()) && loaded.size>0)playlist.select(loaded.keys().next().value);
   setSourceForSelection();
   showLoadedSummary(unknown);
   if(!good && !unknown.length)status('Choose MP3, M4A or another supported audio format.');
@@ -214,7 +215,7 @@ document.getElementById('frost-playlist')?.addEventListener('frost-track-selecte
 });
 /* Streaming buttons pause local playback and suppress automatic background restarts. */
 function handleExternalClick(e){
-  if(e.target.closest('.frost-track-listen, #frost-spotify, #frost-youtube-direct, #frost-embed-play, #frost-apple-play, #frost-apple-direct')){
+  if(e.target.closest('#frost-spotify, #frost-youtube-direct, #frost-embed-play, #frost-apple-play, #frost-apple-direct')){
     // The original birthday audio is handled by the playlist's existing code.
     pauseLocal();
     // Streaming player is not the device-local audio player.
@@ -224,6 +225,14 @@ function handleExternalClick(e){
   }
 }
 $('frost-playlist')?.addEventListener('click',handleExternalClick,true);
+// Shared ad-free player API, used by Song Duel and every Listen here button.
+window.TrishiLocalAudio=Object.freeze({
+  has(index){return loaded.has(index);},
+  async play(index){
+    if(index!==playlist.selected())playlist.select(index);
+    await playSelected();
+  }
+});
 window.addEventListener('pagehide',()=>{
   pauseLocal();
   loaded.forEach(({url})=>URL.revokeObjectURL(url));loaded.clear();
