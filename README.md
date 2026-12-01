@@ -140,3 +140,11 @@ The playlist was showing unrelated videos because some song-to-video IDs were gu
 - **My Dear — Element Eleéeh** → `g0dNcA7c188` (verified official lyric video)
 
 The embedded player now displays the selected song and artist, and the HTML forces a cache refresh for the corrected playlist script. Music playback remains subject to provider availability and embedding restrictions.
+
+## December 1 — Song Duel repair and ad-free local playback
+
+Song Duel is now a separate `frost-duel.js` module and sits **above the track list**. A vote highlights the chosen winner, updates an in-browser top-three scoreboard, and stays visible until **Next duel**. **Reset votes** clears only local Song Duel votes, not any website answers submitted to Ash.
+
+**Listen here** now prefers the local device MP3/M4A file player rather than automatically opening a YouTube video. The user clicks **Load your MP3 / M4A songs** to select music files on their own device; songs matching recognized filenames can then play without video advertisements. **Other platforms (may show ads)** is folded away as an optional fallback. The originally provided birthday song is preserved, and the selected local songs are not sent to Ash, Supabase, GitHub, YouTube or Apple Music.
+
+The public GitHub Pages site does **not** contain commercial recordings. A friend on another device must choose their own audio files or use an authorized music service. Do not imply that local audio is available to anyone who opens the URL.
