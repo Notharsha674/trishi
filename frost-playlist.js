@@ -82,7 +82,7 @@ function playHere(index){
   panel.hidden=false;
   frame.src='https://www.youtube-nocookie.com/embed/'+source.id+'?'+parts.join('&');
   playingIndex=index;
-  panel.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+  panel.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'auto':'smooth',block:'nearest'});
 }
 $('frost-player-close').addEventListener('click',stopPlayer);
 new MutationObserver(()=>{if(scene.hidden)stopPlayer()}).observe(scene,{attributes:true,attributeFilter:['hidden']});
