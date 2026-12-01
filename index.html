@@ -20,7 +20,7 @@
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
-  <script src="frost-playlist.js?v=3" defer></script>
+  <script src="frost-playlist.js?v=4" defer></script>
   <script src="frost-local-player.js?v=1" defer></script>
   <script src="response-config.js?v=3" defer></script>
   <script src="response-submit.js?v=3" defer></script>
@@ -516,11 +516,12 @@
             <div class="frost-main-actions">
               <a id="frost-listen" class="frost-link" href="#birthday-audio">▶ Play the birthday song</a>
               <a id="frost-spotify" class="frost-link alt" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
+              <a id="frost-youtube-direct" class="frost-link alt" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" hidden>↗ Open on YouTube</a>
               <button type="button" id="frost-embed-play" class="frost-btn alt" hidden>▶ Watch here</button>
             </div>
             <div id="frost-embed-wrap" class="frost-embed-wrap" hidden>
-              <div class="frost-embed-bar"><span>Official video · YouTube</span><button type="button" id="frost-embed-close" aria-label="Close embedded video">✕ Close</button></div>
-              <iframe id="frost-embed-frame" title="Official music video player" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+              <div class="frost-embed-bar"><span>YouTube embedded player</span><button type="button" id="frost-embed-close" aria-label="Close embedded video">✕ Close</button></div>
+              <iframe id="frost-embed-frame" title="YouTube music player" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
             </div>
             <div class="frost-main-actions">
               <button type="button" id="frost-favorite" class="frost-btn alt" aria-pressed="false">♡ Save favourite</button>
