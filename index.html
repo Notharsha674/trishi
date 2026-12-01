@@ -15,13 +15,14 @@
   <link rel="stylesheet" href="minigames.css?v=1" />
   <link rel="stylesheet" href="arcade-plus.css?v=1" />
   <link rel="stylesheet" href="responses.css?v=1" />
-  <link rel="stylesheet" href="frost-playlist.css?v=6" />
+  <link rel="stylesheet" href="frost-playlist.css?v=7" />
   <script src="script.js?v=11" defer></script>
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
-  <script src="frost-playlist.js?v=8" defer></script>
-  <script src="frost-local-player.js?v=4" defer></script>
+  <script src="frost-playlist.js?v=9" defer></script>
+  <script src="frost-local-player.js?v=5" defer></script>
+  <script src="frost-duel.js?v=1" defer></script>
   <script src="response-config.js?v=3" defer></script>
   <script src="response-submit.js?v=3" defer></script>
 </head>
@@ -513,12 +514,34 @@
             <h2 class="frost-current-name" id="frost-selected-title">Kabhi Kabhi Aditi</h2>
             <p class="frost-current-artist" id="frost-selected-artist">Rashid Ali · A. R. Rahman</p>
             <p class="frost-current-note" id="frost-selected-note">First song on the list.</p>
+            <div class="frost-device-player" id="frost-device-player" aria-label="Play files from this device">
+              <h3>🎧 Ad-free music on this device</h3>
+              <p>Choose your MP3/M4A files once per visit to listen without video ads. Files stay on this device.</p>
+              <label class="frost-file-label" for="frost-file-picker">＋ Load your MP3 / M4A songs</label>
+              <input id="frost-file-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" multiple>
+              <p id="frost-file-status" class="frost-file-status" role="status" aria-live="polite">No files loaded yet. Choose MP3s above to play without ads.</p>
+              <div class="frost-local-controls" role="group" aria-label="On-device playlist controls">
+                <button type="button" id="frost-local-prev" aria-label="Previous loaded song">⏮</button>
+                <button type="button" id="frost-local-toggle">▶ Play selected</button>
+                <button type="button" id="frost-local-next" aria-label="Next loaded song">⏭</button>
+                <button type="button" id="frost-use-birthday">Original song</button>
+              </div>
+              <audio id="frost-local-audio" controls preload="metadata" aria-label="Audio selected from this device"></audio>
+              <label class="frost-assign-label" for="frost-assign-picker">Unrecognized filename? Attach a file to the highlighted song:</label>
+              <input id="frost-assign-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">
+              <p class="frost-file-hint">Nothing is uploaded. Other devices must load their own files; external streams are optional.</p>
+            </div>
             <div class="frost-main-actions">
-              <a id="frost-listen" class="frost-link" href="#birthday-audio">▶ Listen here</a>
-              <a id="frost-spotify" class="frost-link alt" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
-              <a id="frost-youtube-direct" class="frost-link alt" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" hidden>↗ Open on YouTube</a>
-              <button type="button" id="frost-embed-play" class="frost-btn alt" hidden>▶ Listen here</button>
-              <button type="button" id="frost-apple-play" class="frost-btn frost-apple-button" hidden>♫ Ad-free preview</button>
+              <a id="frost-listen" class="frost-link frost-primary-listen" href="#frost-device-player">▶ Listen here · No ads</a>
+              <details class="frost-stream-options" id="frost-stream-options">
+                <summary>Other platforms (may show ads)</summary>
+                <div class="frost-main-actions">
+                  <a id="frost-spotify" class="frost-link alt" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
+                  <a id="frost-youtube-direct" class="frost-link alt" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" hidden>↗ Open on YouTube</a>
+                  <button type="button" id="frost-embed-play" class="frost-btn alt" hidden>▶ YouTube player</button>
+                  <button type="button" id="frost-apple-play" class="frost-btn frost-apple-button" hidden>♫ Apple Music preview</button>
+                </div>
+              </details>
             </div>
             <div id="frost-apple-wrap" class="frost-apple-wrap" hidden>
               <div class="frost-embed-bar">
@@ -537,24 +560,7 @@
               <button type="button" id="frost-favorite" class="frost-btn alt" aria-pressed="false">♡ Save favourite</button>
               <button type="button" id="frost-next" class="frost-btn alt">Next pick →</button>
             </div>
-            <div class="frost-device-player" aria-label="Play files from this device">
-              <h3>🎧 Play audio from your device</h3>
-              <p>Choose songs you already have permission to use. They play locally in this browser — nothing is uploaded to GitHub or Ash.</p>
-              <label class="frost-file-label" for="frost-file-picker">＋ Choose audio files (MP3 / M4A)</label>
-              <input id="frost-file-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg" multiple>
-              <p id="frost-file-status" class="frost-file-status" role="status" aria-live="polite">No device files loaded yet. The original birthday song and streaming links still work.</p>
-              <div class="frost-local-controls" role="group" aria-label="On-device playlist controls">
-                <button type="button" id="frost-local-prev" aria-label="Previous loaded song">⏮</button>
-                <button type="button" id="frost-local-toggle">▶ Play selected</button>
-                <button type="button" id="frost-local-next" aria-label="Next loaded song">⏭</button>
-                <button type="button" id="frost-use-birthday">Original song</button>
-              </div>
-              <audio id="frost-local-audio" controls preload="metadata" aria-label="Audio selected from this device"></audio>
-              <label class="frost-assign-label" for="frost-assign-picker">Unrecognized filename? Attach a file to the highlighted song:</label>
-              <input id="frost-assign-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">
-              <p class="frost-file-hint">Files stay in your browser session. On another phone, the person must choose their own files, or use the official streaming links above.</p>
-            </div>
-            <p class="frost-notice">Listen here opens the song inside this page. If a music provider blocks embedding, use the direct YouTube or Spotify link. Apple Music previews may be short without a subscription.</p>
+            <p class="frost-notice">Ad-free playback works with MP3/M4A files chosen on this device. Third-party streams are optional and can contain ads or require a subscription.</p>
           </article>
           <article class="frost-tracks-box">
             <div class="frost-tracks-heading">
@@ -573,24 +579,29 @@
               <button type="button" id="frost-copy" class="frost-btn alt">Copy tracklist</button>
               <button type="button" id="frost-snow-toggle" class="frost-btn alt" aria-pressed="true">❄ Snow on</button>
             </div>
-            <div id="frost-list-scroll" class="frost-list">
-              <div id="frost-tracks" role="list" aria-label="Curated playlist tracks"></div>
-              <p class="frost-empty" id="frost-empty" hidden>No saved favourites yet. Tap ♡ beside a song.</p>
-            </div>
-            <p class="frost-pick-message" id="frost-pick-message" role="status" aria-live="polite"></p>
-            <div class="frost-duel">
-              <div class="frost-duel-head"><span class="frost-duel-icon">🎵</span><div><h3>Song Duel</h3><p>Two songs. One winner. Pick whichever you'd actually queue.</p></div></div>
+            <div class="frost-duel" id="frost-duel-panel">
+              <div class="frost-duel-head">
+                <span class="frost-duel-icon">🎵</span>
+                <div><h3>Song Duel</h3><p>Pick your winner, see the result, then try a new matchup.</p></div>
+              </div>
               <div class="frost-duel-options" role="group" aria-label="Choose between two songs">
                 <button type="button" id="frost-duel-a">❄ First song</button>
                 <span aria-hidden="true">VS</span>
                 <button type="button" id="frost-duel-b">☁ Second song</button>
               </div>
-              <p id="frost-duel-status" role="status" aria-live="polite">Pick a winner to start your local leaderboard. Nothing gets sent to Ash.</p>
+              <p id="frost-duel-status" role="status" aria-live="polite">Choose your favourite song.</p>
               <div class="frost-duel-actions">
-                <button type="button" id="frost-duel-next">🔀 New matchup</button>
-                <button type="button" id="frost-duel-play">▶ Listen to pick</button>
+                <button type="button" id="frost-duel-next">🔀 Next duel</button>
+                <button type="button" id="frost-duel-play" disabled>▶ Listen to winner</button>
+                <button type="button" id="frost-duel-reset">↺ Reset votes</button>
               </div>
+              <div class="frost-duel-leaders" id="frost-duel-leaders" aria-live="polite">Your local favourites will appear here.</div>
             </div>
+            <div id="frost-list-scroll" class="frost-list">
+              <div id="frost-tracks" role="list" aria-label="Curated playlist tracks"></div>
+              <p class="frost-empty" id="frost-empty" hidden>No saved favourites yet. Tap ♡ beside a song.</p>
+            </div>
+            <p class="frost-pick-message" id="frost-pick-message" role="status" aria-live="polite"></p>
           </article>
         </div>
         <footer class="frost-footer">
