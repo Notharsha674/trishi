@@ -77,20 +77,28 @@ Five new fully local, replayable mini-games are in the Games tab:
 - **Math Dash:** Ten multiple-choice addition, subtraction and multiplication questions
 - **Emoji Decode:** Ten emoji-to-phrase puzzles, shuffled options and a score
 
-This brings the visible game picker to **14 choices**. There's also a **Local Arcade Records** panel showing personal bests stored in the visitor's browser. No scores or typing text are uploaded automatically. The separate opt-in sharing screen can include results from the five new games only after the visitor explicitly selects game scores and sends them. The private Supabase response collection still stays disabled until the owner and invite-code settings are finished.
+This brings the visible game picker to **14 choices**. There's also a **Local Arcade Records** panel showing personal bests stored in the visitor's browser. No scores or typing text are uploaded automatically. The separate opt-in sharing screen can include results from the five new games only after the visitor explicitly selects game scores and sends them. The response form operates separately and still requires explicit review, invite code and consent for every submission.
 
 
-## ❄ Yeon's Frost Mix — new playlist
+## ❄ Yeon's Frost Mix — playlist + private on-device player
 
-A small *The First Frost* inspired winter/lilac music corner, reachable from the top **❄ Playlist** button, the Menu, Gifts, or the Fun Zone footer.
+Reachable via the **❄ Playlist** button, Gifts, Menu, or Fun Zone footer. It has a subtle winter-blue design, snow toggle, shuffle, saved favourites, a copyable tracklist and **14 song entries**.
 
-It includes 12 curated tracks: the original birthday audio ("Kabhi Kabhi Aditi"), four songs from *The First Frost* soundtrack (including Mayday's official "Willful" theme), and seven Hindi/indie friendship and chill favourites. Features:
-- Filter All / OST / Ash picks / Chill / Saved
-- Shuffle a surprise track and next-track button
-- Save favourites in this browser
-- Copy the selected tracklist
-- Light falling snow with a toggle and reduced-motion support
-- Listening links to YouTube or Spotify; the official Mayday theme points to its official music video
-- Opening external listening links pauses the existing birthday audio to avoid overlapping sound
+The original 12 curated songs remain, and two extra entries represent the actual audio files the owner supplied:
+- **It's You — Ali Gatie**, separate from the Chinese OST song listed under Li Yuchun
+- **My Dear — Element Eleéeh**, separate from the Chinese OST song listed under Zhang Yihao
 
-No third-party songs are hosted, downloaded or auto-streamed. The originally provided birthday song still plays locally using the existing site music player. This playlist does **not** submit listening choices or favourites to Ash's response dashboard.
+The supplied **Kho Gaye Hum Kahan** file identifies itself as a movie trailer rather than the song, so it is deliberately not auto-matched. A supplied hashed filename could not be identified; attach it manually to an appropriate entry only after checking what it contains.
+
+### Play selected files *on your own device* (not public hosting)
+1. Open the **❄ Playlist** page.
+2. Choose **Choose audio files (MP3 / M4A)** and select audio you are authorized to use. The browser matches recognizable filenames; it does not send anything to any server.
+3. Tap a track, then **Play selected**, or use the controls to pause, seek, set volume and go to previous/next loaded files.
+4. For an unrecognized filename, highlight the correct track and use **Attach a file to the highlighted song**.
+5. The persistent music button will control the loaded playlist audio while that local player is active. **Original song** switches back to the birthday song.
+
+The File API uses temporary `blob:` object URLs; no uploaded audio is committed to GitHub or kept after the browser session. A person on another device must select their own music files for local playback or use the YouTube/Spotify links. Only the official Mayday music-video embed is enabled where the site has a verified video ID. Other tracks use search links to streaming platforms.
+
+**Copyright:** Do not publish commercial audio files to a publicly accessible website without the necessary rights/permissions. This private file-picker feature does not grant public distribution rights.
+
+Music selection, local filenames, and favourites are not shared through the Supabase birthday response form.
