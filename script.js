@@ -260,7 +260,7 @@ function updateMusicButton(){
   musicButton.setAttribute('aria-pressed',String(active));
 }
 function playBirthdayMusic(){
-  if(window.TRISHI_FROST_LOCAL_ACTIVE)return;
+  if(window.TRISHI_FROST_LOCAL_ACTIVE || window.TRISHI_STREAM_ACTIVE)return;
   const attempted=birthdayAudio.play();
   if(attempted?.catch)attempted.catch(()=>{
     updateMusicButton();
@@ -270,7 +270,21 @@ function playBirthdayMusic(){
     }
   });
 }
+window.TrishiMusic=Object.freeze({
+  pauseForPlaylist(){
+    userStoppedMusic=true;
+    window.TRISHI_STREAM_ACTIVE=true;
+    birthdayAudio.pause();
+    updateMusicButton();
+  },
+  resumeBirthday(){
+    window.TRISHI_STREAM_ACTIVE=false;
+    userStoppedMusic=false;
+    playBirthdayMusic();
+  }
+});
 musicButton.addEventListener('click',()=>{
+  if(window.TRISHI_STREAM_ACTIVE)window.TRISHI_STREAM_ACTIVE=false;
   if(window.TRISHI_FROST_LOCAL_ACTIVE){
     const localAudio=document.getElementById('frost-local-audio');
     if(localAudio && localAudio.hasAttribute('src')){
@@ -297,7 +311,8 @@ updateMusicButton();
 
 // Browsers often block sound on page load. The first tap anywhere unlocks it.
 function startMusicOnInteraction(event){
-  if(window.TRISHI_FROST_LOCAL_ACTIVE)return;
+  if(window.TRISHI_FROST_LOCAL_ACTIVE || window.TRISHI_STREAM_ACTIVE)return;
+  if(event.target?.closest?.('#frost-listen, .frost-track-listen, #frost-embed-play, #frost-apple-play, #frost-duel-play, #frost-youtube-direct, #frost-apple-direct'))return;
   if(userStoppedMusic || !birthdayAudio.paused) return;
   if(event.target?.closest?.('#music-button')) return; // music button handles itself
   playBirthdayMusic();
