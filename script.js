@@ -311,6 +311,8 @@ updateMusicButton();
 
 // Browsers often block sound on page load. The first tap anywhere unlocks it.
 function startMusicOnInteraction(event){
+  // Navigating, voting, or loading files in the Frost playlist should not restart the birthday song.
+  if(event.target?.closest?.('#frost-playlist'))return;
   if(window.TRISHI_FROST_LOCAL_ACTIVE || window.TRISHI_STREAM_ACTIVE)return;
   if(event.target?.closest?.('#frost-listen, .frost-track-listen, #frost-embed-play, #frost-apple-play, #frost-duel-play, #frost-youtube-direct, #frost-apple-direct'))return;
   if(userStoppedMusic || !birthdayAudio.paused) return;
