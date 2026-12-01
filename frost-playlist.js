@@ -26,6 +26,66 @@ const $=id=>document.getElementById(id);
     {title:'Baarishein (Acoustic)',artist:'Anuv Jain',mood:'chill',note:'The acoustic version, for the rainy-night playlist.',emoji:'☔'}
   ];
 
+// Embedded official YouTube player links; songs with uncertain individual videos
+// use a specific track segment from a published First Frost OST compilation.
+const videoSources=Object.freeze({
+  1:{id:'d9ktAt-Gg2k'},
+  2:{id:'1krS9qno6Qs',start:827,end:1062},
+  3:{id:'EGD-rOV_tM8'},
+  4:{id:'1krS9qno6Qs',start:2754,end:2998},
+  5:{id:'fdubeMFwuGs'},
+  6:{id:'bw7bVpI5VcM'},
+  7:{id:'R0XjwtP_iTY'},
+  8:{id:'LCfvYo3ILG0'},
+  9:{id:'vt4jX0iRgCg'},
+  10:{id:'7mTDBsdfw88'},
+  11:{id:'vA86QFrXoho'},
+  12:{id:'PXGycbkbtW0'},
+  13:{id:'g0dNcA7c188'},
+  14:{id:'BmUe3-sfr7E'},
+  15:{id:'LMEdbBK4bk0'},
+  16:{id:'4sMdGz8rbcs'},
+  17:{id:'NLKwRW2y-sg'}
+});
+let playingIndex=null;
+function stopPlayer(){
+  const frame=$('frost-player-frame');
+  frame.removeAttribute('src');
+  $('frost-player-panel').hidden=true;
+  playingIndex=null;
+}
+function playHere(index){
+  if(!Number.isInteger(index)||index<0||index>=tracks.length)return;
+  choose(index);
+  if(index===0){
+    stopPlayer();
+    window.TRISHI_STREAM_ACTIVE=false;
+    if(window.TrishiMusic?.resumeBirthday)window.TrishiMusic.resumeBirthday();
+    else $('birthday-audio')?.play().catch(()=>{});
+    return;
+  }
+  const source=videoSources[index],track=tracks[index];
+  if(!source)return;
+  // The birthday audio stops before the newly selected player starts.
+  window.TrishiMusic?.pauseForPlaylist?.();
+  const panel=$('frost-player-panel'),frame=$('frost-player-frame');
+  if(playingIndex===index && !panel.hidden)return;
+  frame.removeAttribute('src');
+  const parts=['rel=0','playsinline=1','autoplay=1'];
+  if(source.start!==undefined)parts.push('start='+source.start);
+  if(source.end!==undefined)parts.push('end='+source.end);
+  frame.title=track.title+' — '+track.artist;
+  $('frost-player-title').textContent=track.title+' — '+track.artist;
+  $('frost-player-help').textContent='Play right here. If the video is blocked, use the YouTube Music link below.';
+  const fallback=$('frost-player-fallback');
+  fallback.href=musicUrl(track);
+  panel.hidden=false;
+  frame.src='https://www.youtube-nocookie.com/embed/'+source.id+'?'+parts.join('&');
+  playingIndex=index;
+  panel.scrollIntoView?.({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+$('frost-player-close').addEventListener('click',stopPlayer);
+new MutationObserver(()=>{if(scene.hidden)stopPlayer()}).observe(scene,{attributes:true,attributeFilter:['hidden']});
 const moods={all:'All songs',frost:'The First Frost OST',ash:"Ash's picks",chill:'Chill corner',favorites:'Favourites'};
 const storageKey='trishi-frost-favorites-v1';
 const readSaved=()=>{
@@ -49,13 +109,9 @@ function action(text,cls,handle,aria){
  button.addEventListener('click',handle);
  return button;
 }
-function listenLink(t,cls,text){
- const a=document.createElement('a');
- a.className=cls;a.textContent=text;a.href=musicUrl(t);
- a.target='_blank';a.rel='noopener noreferrer';
- a.setAttribute('aria-label','Find '+t.title+' by '+t.artist+' on YouTube Music (opens new tab)');
- a.addEventListener('click',pauseBirthday);
- return a;
+function listenLink(index,cls,text){
+ const t=tracks[index];
+ return action(text,cls,()=>playHere(index),'Play '+t.title+' by '+t.artist+' inside the website');
 }
 function renderList(){
  const list=$('frost-tracks');
@@ -78,7 +134,7 @@ function renderList(){
      favorites.has(index)?favorites.delete(index):favorites.add(index);save();renderSelection();renderList();
    },(favorites.has(index)?'Remove ':'Save ')+t.title+' favourite');
    fav.setAttribute('aria-pressed',String(favorites.has(index)));
-   const link=listenLink(t,'frost-track-listen','♫ Music');
+   const link=listenLink(index,'frost-track-listen','▶ Here');
    row.append(pick,fav,link);
    fragment.append(row);
  }
@@ -100,9 +156,9 @@ function renderSelection(){
  $('frost-selected-title').textContent=t.title;
  $('frost-selected-artist').textContent=t.artist;
  $('frost-selected-note').textContent=t.note;
- const link=$('frost-listen');
- link.href=musicUrl(t);
- link.setAttribute('aria-label','Find '+t.title+' by '+t.artist+' on YouTube Music');
+ const button=$('frost-listen');
+ button.textContent=t.local?'▶ Play birthday song':'▶ Listen here';
+ button.setAttribute('aria-label','Play '+t.title+' by '+t.artist+' in this website');
  const fav=$('frost-favorite');
  const liked=favorites.has(selected);
  fav.textContent=liked?'♥ Saved':'♡ Save favourite';
@@ -110,9 +166,10 @@ function renderSelection(){
 }
 function choose(index){
  if(!Number.isInteger(index)||index<0||index>=tracks.length)return;
+ if(index!==selected && playingIndex!==null)stopPlayer();
  selected=index;renderSelection();renderList();
 }
-$('frost-listen').addEventListener('click',pauseBirthday);
+$('frost-listen').addEventListener('click',()=>playHere(selected));
 $('frost-favorite').addEventListener('click',()=>{
  favorites.has(selected)?favorites.delete(selected):favorites.add(selected);
  save();renderSelection();renderList();
