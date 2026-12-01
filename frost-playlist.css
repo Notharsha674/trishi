@@ -148,3 +148,15 @@
 
 /* Author display styles must not override the hidden attribute. */
 .frost-link[hidden],.frost-btn[hidden]{display:none!important}
+
+
+/* Official Apple Music preview, a lower-interruption option beside YouTube. */
+.frost-apple-button{background:#faf7ff!important;color:#705e92!important;border-color:#b9aacd!important}
+.frost-apple-button:hover{background:#ede6f9!important}
+.frost-apple-wrap{border:1px solid #c9b7df;border-radius:14px;background:#f7f4fc;padding:11px;margin:10px 0 6px;overflow:hidden}
+.frost-apple-wrap[hidden]{display:none!important}
+.frost-apple-wrap iframe{display:block;width:100%;height:180px;border:0;border-radius:10px;background:#f8f6fc}
+.frost-apple-wrap .frost-embed-bar span{font-size:11px;color:#706481}
+#frost-apple-direct{display:inline-block;margin-top:8px;font:700 11px/1.3 'DM Sans',Arial,sans-serif;color:#68558f;text-decoration:underline}
+#frost-apple-close{cursor:pointer}
+@media(max-width:790px){.frost-apple-wrap{padding:7px}.frost-apple-wrap iframe{height:170px}}
