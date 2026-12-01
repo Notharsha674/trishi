@@ -170,11 +170,12 @@
     pauseLocalSong();
     const wrap=$('frost-embed-wrap');
     wrap.hidden=false;
+    $('frost-embed-title').textContent=track.title+' — '+track.artist+' · YouTube';
     const frame=$('frost-embed-frame');
     // Trusted official Mayday video ID from the static track list.
     frame.src='https://www.youtube.com/embed/'+track.embedId+'?rel=0&autoplay=1&playsinline=1&origin='+encodeURIComponent(location.origin);
     $('frost-embed-play').setAttribute('aria-expanded','true');
-    streamStatus('Opening '+track.title+' here. If YouTube blocks the player, use “Open on YouTube”.');
+    streamStatus('Opening '+track.title+' by '+track.artist+'. If playback is unavailable, use Open on YouTube.');
     requestAnimationFrame(()=>wrap.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'}));
   });
   $('frost-embed-close').addEventListener('click',()=>{
