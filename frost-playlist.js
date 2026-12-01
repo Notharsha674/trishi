@@ -17,7 +17,9 @@
     {title:'Yaaron',artist:'KK',mood:'ash',note:'One actual friendship anthem. No dramatic speeches needed.',emoji:'🎸'},
     {title:'Kho Gaye Hum Kahan',artist:'Jasleen Royal · Prateek Kuhad',mood:'chill',note:'The late-night, looking-through-old-photos kind of track.',emoji:'📸'},
     {title:'Safarnama',artist:'Lucky Ali',mood:'chill',note:'For when life needs a small change of scenery.',emoji:'🌿'},
-    {title:'Alag Aasmaan',artist:'Anuv Jain',mood:'chill',note:'Quiet headphones, cool evening, and a little space to think.',emoji:'🌌'}
+    {title:'Alag Aasmaan',artist:'Anuv Jain',mood:'chill',note:'Quiet headphones, cool evening, and a little space to think.',emoji:'🌌'},
+    {title:"It's You",artist:'Ali Gatie',mood:'chill',note:'Bonus track from the files Ash picked. Not the Li Yuchun soundtrack song.',emoji:'🎙️'},
+    {title:'My Dear',artist:'Element Eleéeh',mood:'chill',note:'Bonus track from the files Ash picked. Not the Zhang Yihao soundtrack song.',emoji:'✨'}
   ];
   const names={all:'Entire mix',frost:'The First Frost OST',ash:"Ash's picks",chill:'Chill corner',favorites:'Saved favourites'};
   let filter='all',selected=0,snowEnabled=true;
@@ -112,6 +114,7 @@
       const link=$('frost-listen');link.href='#birthday-audio';link.removeAttribute('target');link.removeAttribute('rel');
     }else setLink($('frost-listen'),youtube(track));
     setLink($('frost-spotify'),spotify(track));
+    scene.dispatchEvent(new CustomEvent('frost-track-selected',{detail:{index:selected}}));
     const embedButton=$('frost-embed-play');
     embedButton.hidden=!track.embedId;
     embedButton.setAttribute('aria-expanded',String(!$('frost-embed-wrap').hidden));
@@ -181,6 +184,13 @@
     snowEnabled=!snowEnabled;scene.classList.toggle('frost-snow-off',!snowEnabled);
     $('frost-snow-toggle').setAttribute('aria-pressed',String(snowEnabled));
     $('frost-snow-toggle').textContent=snowEnabled?'❄ Snow on':'☀ Snow off';
+  });
+  // Expose track selection to the device-only audio player. No private data.
+  window.TrishiFrostPlaylist=Object.freeze({
+    list:tracks.map(t=>({title:t.title,artist:t.artist,mood:t.mood})),
+    selected:()=>selected,
+    select:chooseTrack,
+    indices:visibleIndices
   });
   renderSelection();renderList();
 })();
