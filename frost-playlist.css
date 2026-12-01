@@ -145,3 +145,6 @@
  .frost-local-controls button{font-size:10px;padding:7px 9px}
  .song-player-tip{max-width:92px}
 }
+
+/* Author display styles must not override the hidden attribute. */
+.frost-link[hidden],.frost-btn[hidden]{display:none!important}
