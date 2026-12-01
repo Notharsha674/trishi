@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="trishi-build" content="2026-12-01-v17-apple-preview" />
+  <meta name="trishi-build" content="2026-12-01-v18-playback-fixed-duel" />
   <meta name="theme-color" content="#c93d24" />
   <meta name="description" content="A tiny, very dramatic birthday surprise for Trishi!" />
   <title>For Trishi 💌 | A Birthday Surprise</title>
@@ -15,13 +15,13 @@
   <link rel="stylesheet" href="minigames.css?v=1" />
   <link rel="stylesheet" href="arcade-plus.css?v=1" />
   <link rel="stylesheet" href="responses.css?v=1" />
-  <link rel="stylesheet" href="frost-playlist.css?v=5" />
-  <script src="script.js?v=10" defer></script>
+  <link rel="stylesheet" href="frost-playlist.css?v=6" />
+  <script src="script.js?v=11" defer></script>
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
-  <script src="frost-playlist.js?v=6" defer></script>
-  <script src="frost-local-player.js?v=3" defer></script>
+  <script src="frost-playlist.js?v=7" defer></script>
+  <script src="frost-local-player.js?v=4" defer></script>
   <script src="response-config.js?v=3" defer></script>
   <script src="response-submit.js?v=3" defer></script>
 </head>
@@ -507,17 +507,17 @@
         <h1 class="frost-visually-hidden">Trishi's playlist</h1>
         <div class="frost-content">
           <article class="frost-feature" aria-label="Selected track">
-            <div class="frost-feature-kicker" id="frost-selected-index">TRACK 01 / 14</div>
+            <div class="frost-feature-kicker" id="frost-selected-index">TRACK 01 / 18</div>
             <div class="frost-cover"><span id="frost-selected-emoji" aria-hidden="true">❄</span></div>
             <span class="frost-genre" id="frost-selected-genre">ASH'S PICKS</span>
             <h2 class="frost-current-name" id="frost-selected-title">Kabhi Kabhi Aditi</h2>
             <p class="frost-current-artist" id="frost-selected-artist">Rashid Ali · A. R. Rahman</p>
             <p class="frost-current-note" id="frost-selected-note">First song on the list.</p>
             <div class="frost-main-actions">
-              <a id="frost-listen" class="frost-link" href="#birthday-audio">▶ Play the birthday song</a>
+              <a id="frost-listen" class="frost-link" href="#birthday-audio">▶ Listen here</a>
               <a id="frost-spotify" class="frost-link alt" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">↗ Spotify</a>
               <a id="frost-youtube-direct" class="frost-link alt" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" hidden>↗ Open on YouTube</a>
-              <button type="button" id="frost-embed-play" class="frost-btn alt" hidden>▶ Watch here</button>
+              <button type="button" id="frost-embed-play" class="frost-btn alt" hidden>▶ Listen here</button>
               <button type="button" id="frost-apple-play" class="frost-btn frost-apple-button" hidden>♫ Ad-free preview</button>
             </div>
             <div id="frost-apple-wrap" class="frost-apple-wrap" hidden>
@@ -530,8 +530,9 @@
             </div>
             <div id="frost-embed-wrap" class="frost-embed-wrap" hidden>
               <div class="frost-embed-bar"><span>YouTube embedded player</span><button type="button" id="frost-embed-close" aria-label="Close embedded video">✕ Close</button></div>
-              <iframe id="frost-embed-frame" title="YouTube music player" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+              <iframe id="frost-embed-frame" title="YouTube music player" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
             </div>
+            <p id="frost-stream-status" class="frost-stream-status" aria-live="polite">Choose a track and press Listen here. If the player is blocked, use Open on YouTube.</p>
             <div class="frost-main-actions">
               <button type="button" id="frost-favorite" class="frost-btn alt" aria-pressed="false">♡ Save favourite</button>
               <button type="button" id="frost-next" class="frost-btn alt">Next pick →</button>
@@ -553,12 +554,12 @@
               <input id="frost-assign-picker" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg">
               <p class="frost-file-hint">Files stay in your browser session. On another phone, the person must choose their own files, or use the official streaming links above.</p>
             </div>
-            <p class="frost-notice">Apple Music offers an ad-free preview here (usually around 30 seconds); full songs require an Apple Music subscription. YouTube and Spotify links remain available. The existing birthday song is unchanged.</p>
+            <p class="frost-notice">Listen here opens the song inside this page. If a music provider blocks embedding, use the direct YouTube or Spotify link. Apple Music previews may be short without a subscription.</p>
           </article>
           <article class="frost-tracks-box">
             <div class="frost-tracks-heading">
               <h2 id="frost-list-name">Entire mix</h2>
-              <span class="frost-count" id="frost-count">14 of 14 tracks</span>
+              <span class="frost-count" id="frost-count">18 of 18 tracks</span>
             </div>
             <div class="frost-filters" role="group" aria-label="Filter playlist by mood">
               <button type="button" class="frost-filter active" data-frost-filter="all" aria-pressed="true">All</button>
@@ -577,10 +578,23 @@
               <p class="frost-empty" id="frost-empty" hidden>No saved favourites yet. Tap ♡ beside a song.</p>
             </div>
             <p class="frost-pick-message" id="frost-pick-message" role="status" aria-live="polite"></p>
+            <div class="frost-duel">
+              <div class="frost-duel-head"><span class="frost-duel-icon">🎵</span><div><h3>Song Duel</h3><p>Two songs. One winner. Pick whichever you'd actually queue.</p></div></div>
+              <div class="frost-duel-options" role="group" aria-label="Choose between two songs">
+                <button type="button" id="frost-duel-a">❄ First song</button>
+                <span aria-hidden="true">VS</span>
+                <button type="button" id="frost-duel-b">☁ Second song</button>
+              </div>
+              <p id="frost-duel-status" role="status" aria-live="polite">Pick a winner to start your local leaderboard. Nothing gets sent to Ash.</p>
+              <div class="frost-duel-actions">
+                <button type="button" id="frost-duel-next">🔀 New matchup</button>
+                <button type="button" id="frost-duel-play">▶ Listen to pick</button>
+              </div>
+            </div>
           </article>
         </div>
         <footer class="frost-footer">
-          <small>14 songs · a little winter mood · by ash ♡</small>
+          <small>18 songs · a little winter mood · by ash ♡</small>
           <button type="button" class="frost-back" data-go="gifts">← Back to gifts</button>
         </footer>
       </div>
