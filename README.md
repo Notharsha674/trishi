@@ -80,15 +80,12 @@ Five new fully local, replayable mini-games are in the Games tab:
 This brings the visible game picker to **14 choices**. There's also a **Local Arcade Records** panel showing personal bests stored in the visitor's browser. No scores or typing text are uploaded automatically. The separate opt-in sharing screen can include results from the five new games only after the visitor explicitly selects game scores and sends them. The response form operates separately and still requires explicit review, invite code and consent for every submission.
 
 
-## ❄ Yeon's Frost Mix — simple YouTube Music version (December 1, 2026)
+## ❄ Yeon's Frost Mix — single in-page music player (December 1, 2026)
 
-**Current design:** the separate playlist page uses only YouTube Music as a listening destination. The existing 18 songs are preserved, as are Song Duel, favourites, shuffle and the snow aesthetic. The rest of the website is unchanged.
+The Frost playlist uses one **Listen here** button to load an official YouTube video player within the birthday website. No songs or commercial recordings are copied to or hosted by GitHub Pages. The player is displayed only after clicking Listen; closing it clears the iframe source so playback stops. Navigating away also stops playback.
 
-- The featured track's **♫ Listen on YouTube Music** link opens a YouTube Music **search for that song and artist** in a separate tab or app. The person can choose the correct match. Individual song rows have **♫ Music** links using the same search.
-- No YouTube video iframe, Apple Music, Spotify, local MP3 upload, or multiple playback controls appear on the playlist page. This change does not affect the original birthday soundtrack or controls elsewhere in the birthday website.
-- YouTube Music is **not embedded in the site**, and playback/advertisements depend on YouTube Music and the visitor's account. Free YouTube Music may contain ads. There is no promise of ad-free listening.
-- Song Duel still works via the separate \`frost-duel.js\` script. Votes and favourites remain in the visitor's browser; they are not submitted to Ash. **♫ Listen to winner** opens the matching YouTube Music search.
-- The curated song names and artists are used in searches instead of unverified video IDs to avoid opening unrelated videos.
-- No copyrighted music recordings are hosted on public GitHub Pages.
+The 18 existing songs, Song Duel, saved favourites, shuffle, and snowy theme are preserved. For the two *First Frost* tracks with ambiguous standalone YouTube videos, the player opens the song's timestamp within a published full OST compilation to avoid unrelated videos. The original "Kabhi Kabhi Aditi" still uses the existing site audio player.
 
-The Frost page is implemented by \`frost-playlist.js\`, \`frost-duel.js\`, and \`frost-playlist.css\`. \`frost-local-player.js\` is an old inactive script retained in the repository for history, but it is no longer loaded or displayed.
+The playlist page does **not** show extra Spotify, Apple Music, or MP3 picker controls. If embedding is blocked, there is a single YouTube Music search link under the player for the chosen song and artist. YouTube's player may still show advertisements, and some songs may be unavailable due to rights or region restrictions. The site cannot remove those ads or force playback.
+
+Favourites and Song Duel votes stay in the current browser. Playing music does not submit any results to the private dashboard. All other birthday screens and their music controls remain unchanged.
