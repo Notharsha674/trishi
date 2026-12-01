@@ -78,7 +78,7 @@
     row.append(main,heart,action);
     return row;
   }
-  // Only verified official videos are embedded. Never fetch or rehost music files.
+  // Only checked video IDs are embedded through YouTube. No audio is rehosted.
   function pauseLocalSong(){
     const local=$('birthday-audio');
     // Reuse the existing music button to honor the user's pause preference
@@ -131,6 +131,9 @@
       link.removeAttribute('target');link.removeAttribute('rel');
     }else setLink($('frost-listen'),youtube(track));
     setLink($('frost-spotify'),spotify(track));
+    const direct=$('frost-youtube-direct');
+    direct.hidden=!track.embedId;
+    if(track.embedId)setLink(direct,youtube(track));
     scene.dispatchEvent(new CustomEvent('frost-track-selected',{detail:{index:selected}}));
     const embedButton=$('frost-embed-play');
     embedButton.hidden=!track.embedId;
