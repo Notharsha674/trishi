@@ -59,7 +59,7 @@
     heart.setAttribute('aria-pressed',String(favorites.has(index)));
     const action=document.createElement('a');action.className='frost-track-listen';action.textContent=track.local?'▶ Here':'↗ Listen';
     if(track.local){action.href='#birthday-audio';action.addEventListener('click',e=>{e.preventDefault();const audio=$('birthday-audio');if(audio){audio.play().catch(()=>{});chooseTrack(index)}})}
-    else{setLink(action,youtube(track));action.setAttribute('aria-label','Find '+track.title+' on YouTube');}
+    else{setLink(action,youtube(track));action.setAttribute('aria-label','Find '+track.title+' on YouTube');action.addEventListener('click',()=>document.getElementById('birthday-audio')?.pause());}
     row.append(main,heart,action);
     return row;
   }
