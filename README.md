@@ -97,8 +97,15 @@ The supplied **Kho Gaye Hum Kahan** file identifies itself as a movie trailer ra
 4. For an unrecognized filename, highlight the correct track and use **Attach a file to the highlighted song**.
 5. The persistent music button will control the loaded playlist audio while that local player is active. **Original song** switches back to the birthday song.
 
-The File API uses temporary `blob:` object URLs; no uploaded audio is committed to GitHub or kept after the browser session. A person on another device must select their own music files for local playback or use the YouTube/Spotify links. Only the official Mayday music-video embed is enabled where the site has a verified video ID. Other tracks use search links to streaming platforms.
+The File API uses temporary `blob:` object URLs; no uploaded audio is committed to GitHub or kept after the browser session. A person on another device must select their own music files for local playback or use the YouTube/Spotify links. Ten matching tracks have in-page YouTube embedded playback plus a direct YouTube fallback; other tracks retain search links to official streaming services. This does not download or copy the commercial audio.
 
 **Copyright:** Do not publish commercial audio files to a publicly accessible website without the necessary rights/permissions. This private file-picker feature does not grant public distribution rights.
 
 Music selection, local filenames, and favourites are not shared through the Supabase birthday response form.
+
+### Streaming playback in the public birthday website
+
+- The current GitHub Pages site offers in-page playback for **10 songs** through YouTube's embedded player, with **Open on YouTube** and Spotify options where available.
+- Remaining unmatched songs use YouTube/Spotify listening links. YouTube may occasionally restrict autoplay or third-party embedding; the direct link provides a fallback.
+- The uploaded commercial MP3/M4A files have **not** been committed to the public repository. The file picker remains a private, device-only option for audio files the listener may lawfully play.
+- Neither listening history nor selected local files are shared with the private responses database.
