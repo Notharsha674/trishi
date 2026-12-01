@@ -109,3 +109,11 @@ Music selection, local filenames, and favourites are not shared through the Supa
 - Remaining unmatched songs use YouTube/Spotify listening links. YouTube may occasionally restrict autoplay or third-party embedding; the direct link provides a fallback.
 - The uploaded commercial MP3/M4A files have **not** been committed to the public repository. The file picker remains a private, device-only option for audio files the listener may lawfully play.
 - Neither listening history nor selected local files are shared with the private responses database.
+
+## Less intrusive music playback — December 1, 2026
+
+The Frost playlist now has an **Apple Music preview** button for ten tracks with individually matched Apple Music song IDs. When pressed, the official embedded player loads only for that song and the birthday audio and YouTube player are paused. Visitors can close the player or open the same track on Apple Music.
+
+Apple says visitors not signed in typically receive **about 30 seconds of preview**, while signed-in subscribers may play full songs without leaving the website. This is **not** a free full-track ad-free download service, and availability may depend on the region. YouTube, Spotify and on-device file playback remain alternatives. Commercial audio files are not uploaded to the public GitHub Pages repository.
+
+This is a static-code integration; confirm the Apple Music embed works in a real browser, especially on mobile, before sharing widely.
