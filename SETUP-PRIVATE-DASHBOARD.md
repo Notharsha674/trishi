@@ -1,27 +1,24 @@
 # Set up Ash's private birthday dashboard and email alerts
 
-## Current setup status — November 26, 2026
+## Current setup status — December 1, 2026
 
-Already completed in your Supabase organization **ash**:
-- Project **trishi-birthday** created in Mumbai (ap-south-1); project creation was quoted at **$0/month**
-- Project URL: https://wxykjurpzrxikugqyrgp.supabase.co
-- Both private tables created and Row Level Security checked
-- Submit-birthday Edge Function deployed (ACTIVE, version 1)
-- Public project URL and publishable key added to GitHub response-config.js
-- Public users have neither SELECT nor INSERT grants on the response tables
+**Configured and enabled:**
+- Project `trishi-birthday` under the `ash` organization, Mumbai region
+- Owner-only Supabase database and RLS policies (owner signed in and authorized)
+- `submit-birthday` Edge Function deployed
+- Public Supabase publishable config connected to GitHub Pages
+- `SUBMISSION_INVITE_CODE`, `RESEND_API_KEY`, `ALERT_TO_EMAIL`, and `ALERT_FROM_EMAIL` secret names saved in Supabase (values not exposed)
+- `submissionsEnabled: true` in the public `response-config.js` file; consent and invite-code checks still required
 
-**Still required before any real answer can be delivered:**
-- Sign in with your own email at the dashboard, then authorize the resulting Auth UUID as owner
-- Add a strong SUBMISSION_INVITE_CODE using the Supabase Edge Functions Secrets UI (do not commit it to GitHub)
-- Configure RESEND_API_KEY, ALERT_TO_EMAIL and ALERT_FROM_EMAIL after setting up Resend; verified sender required
-- Allow the exact dashboard redirect URL in Supabase Auth settings
-- After owner authorization and invite-code setup, set submissionsEnabled: true in the PUBLIC response-config.js file (this flag is not a secret)
-- Run a real end-to-end consent-based submission test after those settings are complete
+**Still needs a real end-to-end test:**
+- Open the birthday website, play a game or select a website rating
+- Open *Share results with Ash*, choose only what you want to share, review the preview
+- Enter the private invite code, check consent, and press *Send selected results to Ash*
+- Check the owner dashboard and test email inbox (Resend test sender delivers only to the Resend account's verified/registered test recipient)
+- If the old UI is cached, hard refresh the website. The index now links to response-config.js?v=3
+- If the original Resend key was ever publicly shared, revoke it and set a new RESEND_API_KEY secret in Supabase before testing
 
-Until the invite code secret exists, the function will reject every submission. Do not send Trishi the submission link before setup is complete.
-
-
-**Status:** Supabase project, tables, function and public website connection are configured. Owner authorization, invite-code secret and Resend notifications remain to be completed. No answer is sent unless the visitor chooses categories, reviews them, enters the invite code, checks consent, and presses Send.
+The website is opt-in. No answers, photos, private notes or other data are sent automatically. **A saved secret name does not prove its value is valid**; email delivery is not confirmed until an actual test succeeds.
 
 ## 1. Create Supabase and its private tables
 
