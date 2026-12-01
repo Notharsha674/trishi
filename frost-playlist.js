@@ -28,7 +28,7 @@
   let favorites=new Set(saved());
   const storeFavorites=()=>{try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}};
   const query=t=>t.title+' '+t.artist+(t.mood==='frost'?' The First Frost OST':'');
-  const youtube=t=>t.youtube || 'https://www.youtube.com/results?search_query='+encodeURIComponent(query(t)+' official audio');
+  const youtube=t=>t.youtube || (t.embedId ? 'https://www.youtube.com/watch?v='+t.embedId : 'https://www.youtube.com/results?search_query='+encodeURIComponent(query(t)+' official audio'));
   const spotify=t=>'https://open.spotify.com/search/'+encodeURIComponent(t.title+' '+t.artist);
   const isIncluded=(track,index)=>filter==='all'||filter==='favorites'&&favorites.has(index)||track.mood===filter;
   const visibleIndices=()=>tracks.map((t,i)=>isIncluded(t,i)?i:-1).filter(i=>i!==-1);
