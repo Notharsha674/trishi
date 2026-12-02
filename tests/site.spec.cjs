@@ -255,18 +255,36 @@ test('last surprise scene has a safe missing-video fallback and a working replay
   expect(errors).toEqual([]);
 });
 
-test('uploaded birthday video loads after the last surprise button',async({page})=>{
+test('uploaded birthday video autoplays muted while the birthday song is uninterrupted',async({page})=>{
   const errors=await openSite(page);
+  // Count explicit pause calls, even where browser policy blocks audio autoplay.
+  await page.evaluate(()=>{
+    const audio=document.getElementById('birthday-audio');
+    const originalPause=audio.pause.bind(audio);
+    window.__birthdayPauseCalls=0;
+    audio.pause=()=>{window.__birthdayPauseCalls++;return originalPause()};
+  });
+  const song=page.locator('#birthday-audio');
+  if(await song.evaluate(el=>el.paused))await page.locator('#music-button').click();
+  const songWasPlaying=await song.evaluate(el=>!el.paused);
   await page.evaluate(()=>window.goTo('final'));
   await page.locator('.final-extra-button').click();
   await expect(page.locator('#video-finale')).toBeVisible();
   const player=page.locator('#final-surprise-video');
   await expect(player).toBeVisible();
   await expect(player).toHaveAttribute('src','assets/final-surprise.mp4');
+  await expect(player).toHaveAttribute('autoplay','');
+  await expect(player).toHaveAttribute('muted','');
+  await expect.poll(()=>player.evaluate(el=>el.muted)).toBe(true);
+  await expect.poll(()=>player.evaluate(el=>el.played.length)).toBeGreaterThan(0);
   await expect(page.locator('#video-finale-status')).toBeHidden();
-  await player.click();
-  await expect.poll(()=>page.locator('#birthday-audio').evaluate(el=>el.paused)).toBe(true);
+  expect(await page.evaluate(()=>window.__birthdayPauseCalls)).toBe(0);
+  if(songWasPlaying)await expect.poll(()=>song.evaluate(el=>el.paused)).toBe(false);
+  // The video stays silent even if its native controls try to unmute it.
+  await player.evaluate(el=>{el.muted=false});
+  await expect.poll(()=>player.evaluate(el=>el.muted)).toBe(true);
   await page.locator('#video-finale button[data-go="final"]').click();
   await expect(page.locator('#final')).toBeVisible();
+  await expect(player).not.toHaveAttribute('src',/final-surprise/);
   expect(errors).toEqual([]);
 });
