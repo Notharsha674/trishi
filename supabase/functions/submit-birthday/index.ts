@@ -78,6 +78,14 @@ export default {
     const sanitized={choices,scores,rating};
     if(JSON.stringify(sanitized).length>5000)return result({error:"Too much content."},413);
 
+    // Look up retries before enforcing the daily quota: an already-saved response
+    // must remain idempotent even after the quota has been reached.
+    const {data:existing,error:lookupError}=await ctx.supabaseAdmin
+      .from("ash_birthday_responses").select("id,email_sent")
+      .eq("submission_id",input.submissionId).maybeSingle();
+    if(lookupError)return result({error:"Submission service temporarily unavailable."},503);
+    if(existing)return result({ok:true,stored:true,emailSent:existing.email_sent});
+
     // Small global daily limit bounds abuse even if the private invite code is shared onward.
     const since=new Date(Date.now()-24*60*60*1000).toISOString();
     const {count,error:countError}=await ctx.supabaseAdmin
@@ -85,11 +93,6 @@ export default {
       .gte("submitted_at",since);
     if(countError)return result({error:"Submission service temporarily unavailable."},503);
     if((count||0)>=25)return result({error:"Daily submission limit reached."},429);
-
-    const {data:existing}=await ctx.supabaseAdmin
-      .from("ash_birthday_responses").select("id,email_sent")
-      .eq("submission_id",input.submissionId).maybeSingle();
-    if(existing)return result({ok:true,stored:true,emailSent:existing.email_sent});
 
     const {data, error}=await ctx.supabaseAdmin.from("ash_birthday_responses")
       .insert({submission_id:input.submissionId,response_data:sanitized})
