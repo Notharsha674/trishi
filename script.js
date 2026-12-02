@@ -33,9 +33,9 @@ function goTo(id) {
   currentScene = id;
   if (id === 'cake') resetCake();
   if (id === 'final') launchConfetti();
+  document.body.dataset.scene=id;
   if (id === 'video-finale') openFinalVideo();
   else closeFinalVideo();
-  document.body.dataset.scene=id;
   closeQuickNavigation();
   if (id === 'letter') {const scroll = document.querySelector('.letter-scroll');if(scroll)scroll.scrollTop=0;}
 }
