@@ -7,7 +7,21 @@ const WIDTHS=[320,375,390,430,768,1024,1280,1440,1920];
 
 async function openSite(page){
   const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
+  // Third-party YouTube embeds sometimes log blocked analytics/telemetry requests
+  // (especially in WebKit). Keep those visible in CI, but distinguish them
+  // from exceptions in our own website scripts.
+  const thirdPartyErrors=[];
+  page.on('pageerror',e=>{
+    const source=(e.message||'')+' '+(e.stack||'');
+    if(/youtube-nocookie\.com|youtubei\/v1\/log_event|api\/stats\/qoe/.test(source)){
+      thirdPartyErrors.push(e.message);
+      return;
+    }
+    errors.push(e.message);
+  });
+  page.on('close',()=>{
+    if(thirdPartyErrors.length)console.warn('YouTube third-party player warnings: '+thirdPartyErrors.length);
+  });
   await page.goto(URL,{waitUntil:'domcontentloaded'});
   await expect(page.locator('#welcome')).toBeVisible();
   return errors;
