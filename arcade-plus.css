@@ -50,3 +50,9 @@
  .simon-pad{min-height:80px}
 }
 @media(prefers-reduced-motion:reduce){.simon-pad{transition:none}}
+
+
+/* Darken small labels and game picker text for readable contrast. */
+#fun .game-picker > strong,#fun [data-game-jump]{color:#63352e;}
+#fun .arcade-record span{color:#604139;}
+#fun .arcade-record strong{color:#4d2926;}
