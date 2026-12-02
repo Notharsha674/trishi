@@ -11,6 +11,7 @@ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(publicUrl)||!publishable||!wi
 }
 const client=window.supabase.createClient(publicUrl,publishable);
 let allRows=[];
+let loadSerial=0; // Ignore pending responses after sign-out or a newer refresh.
 function section(id){
   for(const name of ['admin-setup','admin-login','admin-denied','admin-content'])
     $(name).hidden=name!==id;
@@ -69,10 +70,12 @@ function createResults(){
   }
 }
 async function load(){
+  const request=++loadSerial;
   $('admin-results').replaceChildren(textEl('p','Loading…'));
   const {data,error}=await client.from('ash_birthday_responses')
     .select('id,submitted_at,response_data,email_sent')
     .order('submitted_at',{ascending:false}).limit(200);
+  if(request!==loadSerial)return;
   if(error){
     $('admin-results').replaceChildren(textEl('p','Could not load results: '+error.message));
     return;
@@ -96,11 +99,22 @@ $('admin-login-form').addEventListener('submit',async ev=>{
   status.textContent='Requesting sign-in email…';
   const redirect=location.origin+location.pathname;
   const {error}=await client.auth.signInWithOtp({
-    email,options:{emailRedirectTo:redirect,shouldCreateUser:true}
+    email,options:{emailRedirectTo:redirect,shouldCreateUser:false}
   });
   status.textContent=error?error.message:'Check your inbox for a sign-in link. Only the configured owner can view results.';
 });
-async function signOut(){await client.auth.signOut();allRows=[];section('admin-login')}
+async function signOut(){
+  ++loadSerial;
+  const {error}=await client.auth.signOut();
+  if(error){
+    // Don't mislead the owner into thinking sign-out worked.
+    section('admin-content');
+    $('admin-results').replaceChildren(textEl('p','Sign-out failed. Please retry: '+error.message));
+    return;
+  }
+  allRows=[];
+  section('admin-login');
+}
 $('admin-signout').addEventListener('click',signOut);
 $('admin-denied-logout').addEventListener('click',signOut);
 $('admin-refresh').addEventListener('click',load);
