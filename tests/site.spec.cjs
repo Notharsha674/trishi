@@ -254,3 +254,19 @@ test('last surprise scene has a safe missing-video fallback and a working replay
   await expect(page.locator('#welcome')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('uploaded birthday video loads after the last surprise button',async({page})=>{
+  const errors=await openSite(page);
+  await page.evaluate(()=>window.goTo('final'));
+  await page.locator('.final-extra-button').click();
+  await expect(page.locator('#video-finale')).toBeVisible();
+  const player=page.locator('#final-surprise-video');
+  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute('src','assets/final-surprise.mp4');
+  await expect(page.locator('#video-finale-status')).toBeHidden();
+  await player.click();
+  await expect.poll(()=>page.locator('#birthday-audio').evaluate(el=>el.paused)).toBe(true);
+  await page.locator('#video-finale button[data-go="final"]').click();
+  await expect(page.locator('#final')).toBeVisible();
+  expect(errors).toEqual([]);
+});
