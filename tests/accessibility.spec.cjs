@@ -14,7 +14,7 @@ test('WCAG accessibility scan of main scenes (Chromium)',async({page,browserName
       .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'])
       .analyze();
     for(const issue of results.violations){
-      findings.push({scene,id:issue.id,impact:issue.impact,count:issue.nodes.length,help:issue.help});
+      findings.push({scene,id:issue.id,impact:issue.impact,count:issue.nodes.length,help:issue.help,samples:issue.nodes.slice(0,45).map(node=>({selector:node.target.join(' '),reason:(node.failureSummary||'').slice(0,170)}))});
     }
   }
   console.log('Accessibility audit results:',JSON.stringify(findings));
