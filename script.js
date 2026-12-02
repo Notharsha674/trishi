@@ -34,9 +34,57 @@ function goTo(id) {
   if (id === 'cake') resetCake();
   if (id === 'final') launchConfetti();
   document.body.dataset.scene=id;
+  if (id === 'video-finale') openFinalVideo();
+  else closeFinalVideo();
   closeQuickNavigation();
   if (id === 'letter') {const scroll = document.querySelector('.letter-scroll');if(scroll)scroll.scrollTop=0;}
 }
+
+// Load the bonus video only when opened. The MP4 is added separately to GitHub
+// because the source was uploaded in chat rather than into the repository.
+let finalVideoRequest=0;
+let finalVideoOpened=false;
+let finaleShouldResumeMusic=false;
+const finalVideo=document.getElementById('final-surprise-video');
+const finalVideoStatus=document.getElementById('video-finale-status');
+function closeFinalVideo(){
+  ++finalVideoRequest;
+  if(!finalVideoOpened)return;
+  finalVideoOpened=false;
+  finalVideo.pause();
+  finalVideo.removeAttribute('src');
+  finalVideo.load();
+  if(finaleShouldResumeMusic)window.TrishiMusic?.resumeBirthday?.();
+  finaleShouldResumeMusic=false;
+}
+async function openFinalVideo(){
+  const request=++finalVideoRequest;
+  const source=finalVideo.dataset.videoSrc;
+  finalVideoOpened=true;
+  finaleShouldResumeMusic=!userStoppedMusic && !window.TRISHI_STREAM_ACTIVE && !window.TRISHI_FROST_LOCAL_ACTIVE;
+  finalVideo.hidden=true;
+  finalVideoStatus.hidden=false;
+  finalVideoStatus.textContent='Loading your surprise…';
+  document.getElementById('birthday-audio')?.pause();
+  window.TrishiMusic?.pauseForPlaylist?.();
+  try{
+    const response=await fetch(source,{method:'HEAD',cache:'no-store'});
+    if(request!==finalVideoRequest)return;
+    if(!response.ok)throw Error('not uploaded');
+    finalVideo.src=source;
+    finalVideo.hidden=false;
+    finalVideoStatus.hidden=true;
+  }catch{
+    if(request!==finalVideoRequest)return;
+    finalVideoStatus.textContent='The final video has not been uploaded to the site yet.';
+  }
+}
+finalVideo.addEventListener('error',()=>{
+  if(document.body.dataset.scene!=='video-finale')return;
+  finalVideo.hidden=true;
+  finalVideoStatus.hidden=false;
+  finalVideoStatus.textContent='Unable to play this video. Please try again later.';
+});
 
 document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => goTo(button.dataset.go)));
 window.addEventListener('popstate',event=>{
@@ -293,6 +341,7 @@ function updateMusicButton(){
   musicButton.setAttribute('aria-pressed',String(active));
 }
 function playBirthdayMusic(){
+  if(document.body.dataset.scene==='video-finale')return;
   if(window.TRISHI_FROST_LOCAL_ACTIVE || window.TRISHI_STREAM_ACTIVE)return;
   const attempted=birthdayAudio.play();
   if(attempted?.catch)attempted.catch(()=>{
@@ -344,6 +393,8 @@ updateMusicButton();
 
 // Browsers often block sound on page load. The first tap anywhere unlocks it.
 function startMusicOnInteraction(event){
+  // The final video has its own soundtrack; never overlay the birthday song.
+  if(document.body.dataset.scene==='video-finale')return;
   // Navigating, voting, or loading files in the Frost playlist should not restart the birthday song.
   if(event.target?.closest?.('#frost-playlist'))return;
   if(window.TRISHI_FROST_LOCAL_ACTIVE || window.TRISHI_STREAM_ACTIVE)return;

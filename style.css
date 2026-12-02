@@ -225,3 +225,31 @@ body[data-scene="cake"] .quick-nav,body[data-scene="memories"] .quick-nav{displa
  .memory-pager{gap:5px}
 }
 @media(max-width:440px){.song-player-tip{display:none}.volume-wrap input{width:40px}}
+
+
+/* Final surprise: landscape-safe portrait video with mobile-friendly controls. */
+.final-extra-button{
+ position:absolute;left:50%;bottom:13%;transform:translateX(-50%);
+ z-index:7;max-width:90%;min-height:42px;padding:9px 22px;
+ border:2px solid #962922;border-radius:999px;background:#bc3226;
+ color:#fff9ec;font:700 clamp(12px,1.7vw,18px)/1.2 var(--body);
+ box-shadow:0 4px 0 #79201d;white-space:nowrap;
+}
+.final-extra-button:hover{background:#a92923}
+.final-extra-button:focus-visible,.video-finale-back:focus-visible{outline:4px solid #f1ac17;outline-offset:3px}
+.video-finale-paper{display:flex;flex-direction:column;align-items:center;gap:1%;padding:2.8% 4% 3%}
+.video-finale-heading{flex:none;margin:0;color:var(--red);font:clamp(19px,3.3vw,42px)/1.1 var(--comic);text-align:center}
+.video-finale-body{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.video-finale-player{display:block;max-width:100%;height:100%;max-height:100%;aspect-ratio:480/848;object-fit:contain;border-radius:12px;background:#261719;box-shadow:0 6px 20px #633c3940}
+.video-finale-player[hidden],.video-finale-status[hidden]{display:none!important}
+.video-finale-status{color:#822d29;font:600 clamp(12px,1.6vw,17px)/1.4 var(--body);text-align:center}
+.video-finale-signoff{flex:none;margin:0;color:#b61920;font:clamp(20px,4vw,44px)/1 var(--comic);transform:rotate(-3deg)}
+.video-finale-actions{display:flex;justify-content:center;flex:none;gap:12px}
+.video-finale-back{min-height:36px;border:2px solid #a7463b;border-radius:999px;background:#fff9f0;color:#9d2721;padding:6px 14px;font:700 clamp(11px,1.4vw,16px)/1.2 var(--body)}
+@media(max-width:720px) and (orientation:portrait){
+ .final-extra-button{bottom:21%;min-height:34px;padding:6px 11px}
+ .video-finale-paper{padding:4% 5%}
+ .video-finale-actions{gap:5px}
+ .video-finale-back{min-height:30px;padding:4px 9px}
+}
+@media(prefers-reduced-motion:reduce){.final-extra-button,.video-finale-signoff{transition:none;animation:none}}

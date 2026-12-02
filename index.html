@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <link rel="stylesheet" href="funzone.css?v=2" />
   <link rel="stylesheet" href="minigames.css?v=1" />
   <link rel="stylesheet" href="arcade-plus.css?v=2" />
   <link rel="stylesheet" href="responses.css?v=2" />
   <link rel="stylesheet" href="frost-playlist.css?v=10" />
-  <script src="script.js?v=15" defer></script>
+  <script src="script.js?v=16" defer></script>
   <script src="funzone.js?v=1" defer></script>
   <script src="minigames.js?v=1" defer></script>
   <script src="arcade-plus.js?v=1" defer></script>
@@ -201,10 +201,28 @@
       <div class="paper accent-paper final-paper">
         <div class="final-message">Happy birthday, Trishi!<br>More good days, less stress,<br>aur achhi memories.<br><span class="final-signoff">— Ash</span></div>
         <img referrerpolicy="no-referrer" loading="eager" decoding="async" src="assets/shinchan_angry.gif" alt="Shinchan celebrating" class="final-shinchan" width="299" height="232" />
+        <button type="button" class="final-extra-button" data-go="video-finale">🎬 ONE LAST THING →</button>
         <button type="button" class="replay-link" data-go="welcome">↻ SEE IT AGAIN</button>
       </div>
     </section>
 
+    <!-- FINAL VIDEO: upload assets/final-surprise.mp4 before publishing this feature. -->
+    <section class="scene accent-scene" id="video-finale" aria-label="One last birthday surprise" hidden>
+      <div class="accent-corner" aria-hidden="true"></div>
+      <div class="paper accent-paper video-finale-paper">
+        <h2 class="video-finale-heading">One last thing... 🎬</h2>
+        <div class="video-finale-body">
+          <video id="final-surprise-video" class="video-finale-player" controls playsinline preload="none"
+                 data-video-src="assets/final-surprise.mp4" aria-label="Ash's final birthday video"></video>
+          <p id="video-finale-status" class="video-finale-status" role="status" aria-live="polite" hidden></p>
+        </div>
+        <p class="video-finale-signoff">fuk off 💌</p>
+        <div class="video-finale-actions">
+          <button type="button" class="video-finale-back" data-go="final">← Back</button>
+          <button type="button" class="video-finale-back" data-go="welcome">↻ Start again</button>
+        </div>
+      </div>
+    </section>
 
     <!-- OPTIONAL INTERACTIVE FUN ZONE: the original three birthday gifts stay unchanged -->
     <section class="scene fun-scene" id="fun" aria-label="Interactive birthday fun zone" hidden>

@@ -2,7 +2,7 @@
 const {test,expect}=require('@playwright/test');
 
 const URL='http://127.0.0.1:4173/';
-const SCENES=['welcome','angry','excited','gifts','birthday','cake','memories','letter','final','fun','frost-playlist','send-answers'];
+const SCENES=['welcome','angry','excited','gifts','birthday','cake','memories','letter','final','video-finale','fun','frost-playlist','send-answers'];
 const WIDTHS=[320,375,390,430,768,1024,1280,1440,1920];
 
 async function openSite(page){
@@ -239,5 +239,34 @@ test('browser Back and Forward restore visited scenes',async({page})=>{
   await expect(page.locator('#welcome')).toBeVisible();
   await page.goForward();
   await expect(page.locator('#fun')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('last surprise scene has a safe missing-video fallback and a working replay',async({page})=>{
+  await page.route('**/assets/final-surprise.mp4',route=>route.fulfill({status:404,body:''}));
+  const errors=await openSite(page);
+  await page.evaluate(()=>window.goTo('final'));
+  await page.locator('.final-extra-button').click();
+  await expect(page.locator('#video-finale')).toBeVisible();
+  await expect(page.locator('.video-finale-signoff')).toHaveText('fuk off 💌');
+  await expect(page.locator('#video-finale-status')).toContainText('not been uploaded');
+  await page.locator('#video-finale button[data-go="welcome"]').click();
+  await expect(page.locator('#welcome')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('uploaded birthday video loads after the last surprise button',async({page})=>{
+  const errors=await openSite(page);
+  await page.evaluate(()=>window.goTo('final'));
+  await page.locator('.final-extra-button').click();
+  await expect(page.locator('#video-finale')).toBeVisible();
+  const player=page.locator('#final-surprise-video');
+  await expect(player).toBeVisible();
+  await expect(player).toHaveAttribute('src','assets/final-surprise.mp4');
+  await expect(page.locator('#video-finale-status')).toBeHidden();
+  await player.click();
+  await expect.poll(()=>page.locator('#birthday-audio').evaluate(el=>el.paused)).toBe(true);
+  await page.locator('#video-finale button[data-go="final"]').click();
+  await expect(page.locator('#final')).toBeVisible();
   expect(errors).toEqual([]);
 });
