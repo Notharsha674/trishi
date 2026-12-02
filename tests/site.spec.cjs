@@ -226,3 +226,18 @@ test('failed network response retains same submission ID for retry',async({page}
   expect(calls[0].submissionId).toBe(calls[1].submissionId);
   expect(errors).toEqual([]);
 });
+
+test('browser Back and Forward restore visited scenes',async({page})=>{
+  const errors=await openSite(page);
+  await page.locator('button.jump-games').click();
+  await expect(page.locator('#fun')).toBeVisible();
+  await page.locator('button.jump-frost').click();
+  await expect(page.locator('#frost-playlist')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#fun')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#fun')).toBeVisible();
+  expect(errors).toEqual([]);
+});
