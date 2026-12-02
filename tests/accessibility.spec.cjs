@@ -5,7 +5,11 @@ const AxeBuilder=require('@axe-core/playwright').default;
 const auditedScenes=['welcome','gifts','memories','letter','fun','frost-playlist','send-answers'];
 test('WCAG accessibility scan of main scenes (Chromium)',async({page,browserName})=>{
   test.skip(browserName!=='chromium','Accessibility scan is run once on Chromium');
+  await page.emulateMedia({reducedMotion:'reduce'});
   await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
+  // WCAG text contrast should be measured at rest, not halfway through a
+  // fade-in animation when colours temporarily blend with the background.
+  await page.addStyleTag({content:'*, *::before, *::after { animation: none !important; transition: none !important; }'});
   const findings=[];
   for(const scene of auditedScenes){
     await page.evaluate(id=>window.goTo(id),scene);
