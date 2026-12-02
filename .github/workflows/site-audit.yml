@@ -4,6 +4,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: site-qa-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -18,10 +22,10 @@ jobs:
           node-version: '22'
       - name: Install pinned Playwright test runner
         run: npm install --no-save --no-package-lock @playwright/test@1.64.1
-      - name: Install browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
       - name: Static source and asset checks
         run: node tests/static-check.cjs
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Browser, interaction and responsive checks
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/trishi-qa-server.log 2>&1 &
