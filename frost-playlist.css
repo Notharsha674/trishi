@@ -115,3 +115,20 @@
 .frost-player-fallback{display:inline-block;color:#55739f;font:750 11px/1.5 'DM Sans',Arial,sans-serif;text-underline-offset:2px}
 .frost-player-toolbar button:focus-visible,.frost-player-fallback:focus-visible{outline:3px solid #f3b277;outline-offset:3px}
 @media(max-width:790px){.frost-player-panel{padding:8px}#frost-player-frame{min-height:200px}}
+
+
+/* Accessible cool-slate contrast without losing the winter palette. */
+#frost-playlist .frost-primary-listen{background:#375b84;color:#fff;border-color:#304f75;}
+#frost-playlist .frost-filter.active{background:#455d82;color:#fff;border-color:#455d82;}
+#frost-playlist .frost-filter:not(.active){color:#374c6b;}
+#frost-playlist #frost-shuffle{background:#426086;color:#fff;}
+#frost-playlist .frost-duel-options button:not(.is-winner){color:#394d66;}
+#frost-playlist .frost-duel-actions button{color:#3d536e;}
+#frost-playlist .frost-number{color:#465a73;}
+#frost-playlist .frost-track-info strong{color:#334f70;}
+#frost-playlist .frost-track-info small{color:#4a5b71;}
+#frost-playlist .frost-track-listen{color:#365272;}
+#frost-playlist .frost-footer small{color:#4b5e77;}
+#frost-playlist .frost-back{color:#40556f;}
+#frost-playlist .frost-duel-leaders{color:#425a73;}
+#frost-playlist .frost-pick-message{color:#405a74;}
