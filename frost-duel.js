@@ -66,7 +66,7 @@
       btn.disabled=false;
       btn.classList.remove('is-winner');
       btn.setAttribute('aria-pressed','false');
-      btn.setAttribute('aria-label','Vote for '+song.title);
+      // Visible song title + artist already provide a useful button name.
     });
     $('frost-duel-play').disabled=true;
     $('frost-duel-status').textContent='Which one wins? Pick one below.';
