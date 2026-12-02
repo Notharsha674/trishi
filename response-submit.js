@@ -5,6 +5,8 @@ const screen=document.getElementById('send-answers');
 if(!screen)return;
 const $=id=>document.getElementById(id);
 const history=[];
+let sending=false;
+let pendingSubmission=null;
 function remember(group,question,answer){
   if(!question||!answer)return;
   history.push({question:(group+' — '+question).slice(0,125),answer:answer.slice(0,125)});
@@ -81,7 +83,8 @@ function render(){
     ?'Secure submission is configured. No data is sent until you press Send.'
     :'Submissions are not connected yet. Ash needs to finish the private setup.';
   const hasContent=selected.choices.length||selected.scores.length||selected.rating!==null;
-  $('share-submit').disabled=!configured()||!hasContent||!$('share-consent').checked;
+  $('share-submit').disabled=sending||!configured()||!hasContent||!$('share-consent').checked;
+  $('share-submit').setAttribute('aria-busy',String(sending));
 }
 ['share-choices','share-scores','share-rating','share-consent'].forEach(id=>$(id).addEventListener('change',render));
 document.querySelectorAll('[data-go="send-answers"]').forEach(button=>button.addEventListener('click',()=>{
@@ -89,7 +92,9 @@ document.querySelectorAll('[data-go="send-answers"]').forEach(button=>button.add
 }));
 $('share-recalculate').addEventListener('click',render);
 $('share-form').addEventListener('submit',async e=>{
-  e.preventDefault();render();
+  e.preventDefault();
+  if(sending)return; // Prevent repeated POSTs while the first request is in flight.
+  render();
   if(!configured()){return $('share-status').textContent='Ash has not connected the backend yet.'}
   if(!$('share-consent').checked){return $('share-status').textContent='Please confirm sharing.'}
   const code=$('share-code').value.trim();
@@ -99,6 +104,13 @@ $('share-form').addEventListener('submit',async e=>{
     return $('share-status').textContent='No selected answers or results to share.';
   }
   const cfg=config();
+  const fingerprint=JSON.stringify(payload);
+  // Reuse the same submission ID after an ambiguous network failure, to avoid
+  // duplicate records and emails if the server saved the first attempt.
+  if(!pendingSubmission||pendingSubmission.fingerprint!==fingerprint){
+    pendingSubmission={fingerprint,id:crypto.randomUUID()};
+  }
+  sending=true;
   $('share-submit').disabled=true;
   $('share-submit').textContent='Sending…';
   $('share-status').textContent='Saving the selected results…';
@@ -106,10 +118,15 @@ $('share-form').addEventListener('submit',async e=>{
     const endpoint=cfg.supabaseUrl.replace(/\/$/,'')+'/functions/v1/'+encodeURIComponent(cfg.functionName||'submit-birthday');
     const headers={'Content-Type':'application/json'};
     if(cfg.publishableKey)headers.apikey=cfg.publishableKey;
-    const response=await fetch(endpoint,{
-      method:'POST',mode:'cors',headers,
-      body:JSON.stringify({...payload,code,consent:true,submissionId:crypto.randomUUID()})
-    });
+    const controller=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),15000);
+    let response;
+    try{
+      response=await fetch(endpoint,{
+        method:'POST',mode:'cors',headers,signal:controller.signal,
+        body:JSON.stringify({...payload,code,consent:true,submissionId:pendingSubmission.id})
+      });
+    }finally{window.clearTimeout(timeout)}
     let data={};
     try{data=await response.json()}catch{}
     if(!response.ok||!data.ok)throw Error(data.error||'Service not ready. Try again.');
@@ -119,9 +136,13 @@ $('share-form').addEventListener('submit',async e=>{
     $('share-code').value='';
     $('share-consent').checked=false;
     history.length=0;
+    pendingSubmission=null;
   }catch(error){
-    $('share-status').textContent=String(error?.message||'Could not send. Retry.');
+    $('share-status').textContent=error?.name==='AbortError'
+      ?'The request timed out. Check your dashboard before retrying; a retry will not duplicate this submission.'
+      :String(error?.message||'Could not send. Retry.');
   }finally{
+    sending=false;
     $('share-submit').textContent='Send selected results to Ash';
     render();
   }
