@@ -33,10 +33,50 @@ function goTo(id) {
   currentScene = id;
   if (id === 'cake') resetCake();
   if (id === 'final') launchConfetti();
+  if (id === 'video-finale') openFinalVideo();
+  else closeFinalVideo();
   document.body.dataset.scene=id;
   closeQuickNavigation();
   if (id === 'letter') {const scroll = document.querySelector('.letter-scroll');if(scroll)scroll.scrollTop=0;}
 }
+
+// Load the bonus video only when opened. The MP4 is added separately to GitHub
+// because the source was uploaded in chat rather than into the repository.
+let finalVideoRequest=0;
+const finalVideo=document.getElementById('final-surprise-video');
+const finalVideoStatus=document.getElementById('video-finale-status');
+function closeFinalVideo(){
+  ++finalVideoRequest;
+  finalVideo.pause();
+  finalVideo.removeAttribute('src');
+  finalVideo.load();
+}
+async function openFinalVideo(){
+  const request=++finalVideoRequest;
+  const source=finalVideo.dataset.videoSrc;
+  finalVideo.hidden=true;
+  finalVideoStatus.hidden=false;
+  finalVideoStatus.textContent='Loading your surprise…';
+  document.getElementById('birthday-audio')?.pause();
+  window.TrishiMusic?.pauseForPlaylist?.();
+  try{
+    const response=await fetch(source,{method:'HEAD',cache:'no-store'});
+    if(request!==finalVideoRequest)return;
+    if(!response.ok)throw Error('not uploaded');
+    finalVideo.src=source;
+    finalVideo.hidden=false;
+    finalVideoStatus.hidden=true;
+  }catch{
+    if(request!==finalVideoRequest)return;
+    finalVideoStatus.textContent='The final video has not been uploaded to the site yet.';
+  }
+}
+finalVideo.addEventListener('error',()=>{
+  if(document.body.dataset.scene!=='video-finale')return;
+  finalVideo.hidden=true;
+  finalVideoStatus.hidden=false;
+  finalVideoStatus.textContent='Unable to play this video. Please try again later.';
+});
 
 document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => goTo(button.dataset.go)));
 window.addEventListener('popstate',event=>{
