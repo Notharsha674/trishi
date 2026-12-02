@@ -42,8 +42,12 @@ function celebrate(){
 }
 cake.addEventListener('click', celebrate);
 
+let confettiCleanupTimer=null;
 function launchConfetti(){
-  const box=document.getElementById('confetti');box.textContent='';
+  const box=document.getElementById('confetti');
+  if(confettiCleanupTimer!==null){clearTimeout(confettiCleanupTimer);confettiCleanupTimer=null}
+  box.textContent='';
+  if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
   const palette=['#b51c28','#f8be47','#f9e9e4','#f1a8b1','#d86b41'];
   for(let i=0;i<65;i++){
     const dot=document.createElement('span');
@@ -56,12 +60,15 @@ function launchConfetti(){
     dot.style.animationDelay=`${Math.random()*.7}s`;
     box.appendChild(dot);
   }
-  setTimeout(()=>{box.textContent='';},5400);
+  confettiCleanupTimer=setTimeout(()=>{box.textContent='';confettiCleanupTimer=null},5400);
 }
 
 // Supports browser back navigation for a multi-screen birthday experience.
 window.addEventListener('keydown', e => {
- if(e.key==='Escape' && !['welcome','gifts'].includes(currentScene))goTo('gifts');
+  if(e.key!=='Escape'||['welcome','gifts'].includes(currentScene))return;
+  if(!memoryZoom.hidden)return;
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))return;
+  goTo('gifts');
 });
 
 // Ten chosen photos without the repeated nurse picture, five at a time on the hanging memory wall.
@@ -219,6 +226,15 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMemoryZoom();}
   else if(e.key==='ArrowLeft'){e.preventDefault();displayZoomPhoto(zoomIndex-1);}
   else if(e.key==='ArrowRight'){e.preventDefault();displayZoomPhoto(zoomIndex+1);}
+  else if(e.key==='Tab'){
+    // Keep keyboard focus inside the modal until it closes.
+    const controls=[zoomClose,zoomPrev,zoomNext];
+    const position=controls.indexOf(document.activeElement);
+    if(e.shiftKey && (position<=0)){e.preventDefault();controls[controls.length-1].focus();}
+    else if(!e.shiftKey && (position===controls.length-1||position===-1)){
+      e.preventDefault();controls[0].focus();
+    }
+  }
 },true);
 
 // Reading progress for the already-visible long Hinglish letter.
