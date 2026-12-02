@@ -159,3 +159,70 @@ test('mobile navigation and important back controls remain clickable',async({pag
   await page.evaluate(()=>window.goTo('gifts'));
   expect(errors).toEqual([]);
 });
+
+
+
+async function prepareFakeSubmission(page,failOnce=false){
+  // Mock ONLY the external submission endpoint. No test answers reach Supabase.
+  await page.addInitScript((shouldFail)=>{
+    const original=window.fetch.bind(window);
+    window.__fakeSubmissionCalls=[];
+    window.__fakeSubmissionFailures=0;
+    window.fetch=(url,options={})=>{
+      if(!String(url).includes('/functions/v1/submit-birthday'))return original(url,options);
+      const payload=JSON.parse(options.body);
+      window.__fakeSubmissionCalls.push(payload);
+      return new Promise(resolve=>setTimeout(()=>{
+        if(shouldFail && window.__fakeSubmissionFailures++===0){
+          resolve(new Response(JSON.stringify({error:'Mock service unavailable'}),{
+            status:503,headers:{'Content-Type':'application/json'}
+          }));
+        }else{
+          resolve(new Response(JSON.stringify({ok:true,stored:true,emailSent:false}),{
+            status:201,headers:{'Content-Type':'application/json'}
+          }));
+        }
+      },180));
+    };
+  },failOnce);
+  const errors=await openSite(page);
+  await page.evaluate(()=>window.goTo('fun'));
+  await page.locator('#choice-a').click();
+  await page.evaluate(()=>window.goTo('send-answers'));
+  await page.locator('#share-choices').check();
+  await page.locator('#share-consent').check();
+  await page.locator('#share-code').fill('TEST-ONLY-NOT-A-REAL-INVITE-CODE');
+  await expect(page.locator('#share-submit')).toBeEnabled();
+  return errors;
+}
+
+test('opt-in form sends only chosen categories and refuses duplicate clicks',async({page})=>{
+  const errors=await prepareFakeSubmission(page);
+  await page.evaluate(()=>{
+    const form=document.getElementById('share-form');
+    form.requestSubmit();
+    form.requestSubmit();
+  });
+  await expect(page.locator('#share-status')).toContainText('Saved for Ash');
+  const calls=await page.evaluate(()=>window.__fakeSubmissionCalls);
+  expect(calls).toHaveLength(1);
+  expect(calls[0].consent).toBe(true);
+  expect(calls[0].choices.length).toBeGreaterThan(0);
+  expect(calls[0].scores).toEqual([]);
+  expect(calls[0].rating).toBeNull();
+  expect(page.url()).toContain('127.0.0.1:4173');
+  expect(errors).toEqual([]);
+});
+
+test('failed network response retains same submission ID for retry',async({page})=>{
+  const errors=await prepareFakeSubmission(page,true);
+  await page.locator('#share-submit').click();
+  await expect(page.locator('#share-status')).toContainText('Mock service unavailable');
+  await expect(page.locator('#share-submit')).toBeEnabled();
+  await page.locator('#share-submit').click();
+  await expect(page.locator('#share-status')).toContainText('Saved for Ash');
+  const calls=await page.evaluate(()=>window.__fakeSubmissionCalls);
+  expect(calls).toHaveLength(2);
+  expect(calls[0].submissionId).toBe(calls[1].submissionId);
+  expect(errors).toEqual([]);
+});
