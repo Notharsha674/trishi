@@ -111,7 +111,7 @@ function action(text,cls,handle,aria){
 }
 function listenLink(index,cls,text){
  const t=tracks[index];
- return action(text,cls,()=>playHere(index),'Play '+t.title+' by '+t.artist+' inside the website');
+ return action(text,cls,()=>playHere(index),text+' — '+t.title+' by '+t.artist);
 }
 function renderList(){
  const list=$('frost-tracks');
@@ -122,7 +122,7 @@ function renderList(){
    const row=document.createElement('div');
    row.className='frost-track'+(index===selected?' is-picked':'');
    row.setAttribute('role','listitem');
-   const pick=action('', 'frost-track-pick',()=>choose(index),'Select '+t.title);
+   const pick=action('', 'frost-track-pick',()=>choose(index));
    const no=document.createElement('span');no.className='frost-number';no.textContent=String(index+1).padStart(2,'0');
    const emoji=document.createElement('span');emoji.className='frost-track-emoji';emoji.textContent=t.emoji;
    const info=document.createElement('span');info.className='frost-track-info';
@@ -158,7 +158,7 @@ function renderSelection(){
  $('frost-selected-note').textContent=t.note;
  const button=$('frost-listen');
  button.textContent=t.local?'▶ Play birthday song':'▶ Listen here';
- button.setAttribute('aria-label','Play '+t.title+' by '+t.artist+' in this website');
+ button.setAttribute('aria-label',button.textContent+' — '+t.title+' by '+t.artist);
  const fav=$('frost-favorite');
  const liked=favorites.has(selected);
  fav.textContent=liked?'♥ Saved':'♡ Save favourite';
