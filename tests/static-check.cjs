@@ -16,6 +16,7 @@ for(const id of targets)assert.ok(sceneIds.includes(id),'Broken scene navigation
 const ids=[...src.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(ids.length,new Set(ids).size,'Duplicate element ID');
 for(const tag of src.match(/<img\b[^>]*>/g)||[])assert.match(tag,/\balt=/,'Unlabelled image');
+assert.doesNotMatch(src, /"width="\d+"|"(?:height|alt|src|loading)=/g, 'Missing whitespace between HTML attributes');
 const config=fs.readFileSync(path.join(root,'response-config.js'),'utf8');
 assert.doesNotMatch(config,/(?:sb_secret_[\w-]{12,}|re_[A-Za-z0-9_-]{20,})/,'Secret-like credential in client config');
 assert.ok(src.includes('id="share-consent" required'),'Submission consent input missing');
