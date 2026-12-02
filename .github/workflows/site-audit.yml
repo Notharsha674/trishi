@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '22'
       - name: Install pinned Playwright test runner
@@ -31,7 +31,7 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/trishi-qa-server.log 2>&1 &
           sleep 2
           npx playwright test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
           name: trishi-qa-failures
