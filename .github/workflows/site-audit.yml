@@ -1,0 +1,36 @@
+name: Website QA audit
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Playwright test runner
+        run: npm install --no-save --no-package-lock @playwright/test@1.64.1
+      - name: Install browser engines
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Static source and asset checks
+        run: node tests/static-check.cjs
+      - name: Browser, interaction and responsive checks
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/trishi-qa-server.log 2>&1 &
+          sleep 2
+          npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: trishi-qa-failures
+          path: |
+            test-results/
+          retention-days: 7
