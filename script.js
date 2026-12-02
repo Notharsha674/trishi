@@ -34,8 +34,10 @@ function goTo(id) {
   if (id === 'cake') resetCake();
   if (id === 'final') launchConfetti();
   document.body.dataset.scene=id;
-  if (id === 'video-finale') openFinalVideo();
-  else closeFinalVideo();
+  if (id === 'video-finale') {
+    keepFinaleBirthdayMusic();
+    openFinalVideo();
+  } else closeFinalVideo();
   closeQuickNavigation();
   if (id === 'letter') {const scroll = document.querySelector('.letter-scroll');if(scroll)scroll.scrollTop=0;}
 }
@@ -87,6 +89,8 @@ async function openFinalVideo(){
 finalVideo.addEventListener('volumechange',()=>{
   if(!finalVideo.muted)finalVideo.muted=true;
 });
+// Some browsers switch audio focus when video starts. Re-check the song then.
+finalVideo.addEventListener('playing',keepFinaleBirthdayMusic);
 finalVideo.addEventListener('error',()=>{
   if(document.body.dataset.scene!=='video-finale')return;
   finalVideo.hidden=true;
@@ -348,6 +352,18 @@ function updateMusicButton(){
   musicButton.setAttribute('aria-label',active?'Pause birthday song':'Play birthday song');
   musicButton.setAttribute('aria-pressed',String(active));
 }
+// Keep the birthday song playing through the muted finale. A visitor who
+// deliberately paused the song stays in control of their own music.
+function keepFinaleBirthdayMusic(){
+  if(document.body.dataset.scene!=='video-finale' || window.TRISHI_FROST_LOCAL_ACTIVE)return;
+  // A previous embedded playlist can leave its suppression flag set after
+  // its player closes; return to the birthday track for this ending only.
+  if(window.TRISHI_STREAM_ACTIVE){
+    window.TrishiMusic?.resumeBirthday?.();
+  }else if(!userStoppedMusic && birthdayAudio.paused){
+    playBirthdayMusic();
+  }
+}
 function playBirthdayMusic(){
   if(window.TRISHI_FROST_LOCAL_ACTIVE || window.TRISHI_STREAM_ACTIVE)return;
   const attempted=birthdayAudio.play();
@@ -391,6 +407,12 @@ document.querySelectorAll('button[data-go]').forEach(button=>{
 });
 birthdayAudio.addEventListener('play',updateMusicButton);
 birthdayAudio.addEventListener('pause',updateMusicButton);
+// Recover from a browser-induced pause during video playback, but never undo
+// the visitor's intentional Pause button action.
+birthdayAudio.addEventListener('pause',()=>{
+  if(document.body.dataset.scene==='video-finale' && !userStoppedMusic)
+    queueMicrotask(keepFinaleBirthdayMusic);
+});
 window.addEventListener('trishi-frost-local-state',updateMusicButton);
 birthdayAudio.addEventListener('error',()=>{
   musicLabel.textContent='Audio unavailable';

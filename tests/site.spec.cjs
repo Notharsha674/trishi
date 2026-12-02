@@ -288,3 +288,56 @@ test('uploaded birthday video autoplays muted while the birthday song is uninter
   await expect(player).not.toHaveAttribute('src',/final-surprise/);
   expect(errors).toEqual([]);
 });
+
+test('final video cannot permanently steal audio focus from the birthday song',async({page,browserName})=>{
+  const errors=await openSite(page);
+  await page.evaluate(()=>window.goTo('final'));
+  const song=page.locator('#birthday-audio');
+  if(await song.evaluate(audio=>audio.paused))await page.locator('#music-button').click();
+  await expect.poll(()=>song.evaluate(audio=>audio.paused)).toBe(false);
+  // Reproduce an external/browser media-focus interruption as the video begins.
+  await page.evaluate(()=>{
+    document.getElementById('final-surprise-video').addEventListener('playing',()=>{
+      document.getElementById('birthday-audio').pause();
+    },{once:true});
+  });
+  await page.locator('.final-extra-button').click();
+  await expect.poll(()=>page.locator('#final-surprise-video').evaluate(video=>video.played.length)).toBeGreaterThan(0);
+  await expect.poll(()=>song.evaluate(audio=>audio.paused)).toBe(false);
+  const before=await song.evaluate(audio=>audio.currentTime);
+  const codecState=await song.evaluate(audio=>({
+    canPlayType:audio.canPlayType('audio/mp4; codecs="mp4a.40.2"'),
+    readyState:audio.readyState,
+    networkState:audio.networkState,
+    mediaError:audio.error?.code||null
+  }));
+  console.log('Finale music decoder diagnostics ['+browserName+']:',JSON.stringify(codecState));
+  // Headless Firefox on Linux may lack an AAC decoder. Playback state still
+  // needs to recover; only assert clock progression when the codec is usable.
+  if(codecState.mediaError===4){
+    console.warn('Playback-clock verification unavailable: browser rejected the existing M4A source.');
+  }else{
+    await expect.poll(()=>song.evaluate(audio=>audio.currentTime)).toBeGreaterThan(before+0.15);
+  }
+  await expect.poll(()=>page.locator('#final-surprise-video').evaluate(video=>video.muted)).toBe(true);
+  // An intentional pause must not be undone by the new continuity handler.
+  await page.locator('#music-button').click();
+  await expect.poll(()=>song.evaluate(audio=>audio.paused)).toBe(true);
+  await page.waitForTimeout(300);
+  expect(await song.evaluate(audio=>audio.paused)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('opening the finale clears stale playlist suppression and resumes birthday music',async({page})=>{
+  const errors=await openSite(page);
+  await page.evaluate(()=>window.goTo('frost-playlist'));
+  await page.locator('#frost-tracks .frost-track').nth(1).locator('button.frost-track-pick').click();
+  await page.locator('#frost-listen').click();
+  await expect.poll(()=>page.evaluate(()=>window.TRISHI_STREAM_ACTIVE)).toBe(true);
+  await page.evaluate(()=>window.goTo('final'));
+  await page.locator('.final-extra-button').click();
+  await expect(page.locator('#video-finale')).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>window.TRISHI_STREAM_ACTIVE)).toBe(false);
+  await expect.poll(()=>page.locator('#birthday-audio').evaluate(audio=>audio.paused)).toBe(false);
+  expect(errors).toEqual([]);
+});
