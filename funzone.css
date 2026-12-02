@@ -82,3 +82,12 @@
 @media(prefers-reduced-motion:reduce){
  .match-tile{transition:none}
 }
+
+
+/* WCAG text contrast upgrades; preserve warm red/cream styling. */
+#fun .fun-tabs button.selected,#fun .fun-tabs button[aria-selected="true"]{background:#87292c;color:#fff;}
+#fun .fun-tabs button:not(.selected){color:#6a302c;}
+#fun .fun-card > p,#fun .fun-card.wide > p{color:#634943;}
+#fun .fun-return{color:#702b28;}
+#fun .game-picker > strong,#fun [data-game-jump]{color:#66332f;}
+#gifts .fun-link{background:#91302b;color:#fff;}
