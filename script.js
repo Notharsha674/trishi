@@ -139,6 +139,7 @@ async function showMemoryPage(page){
     photo.src=memoryPhotos[index];
     photo.alt=`Trishi photo ${index+1} of ${memoryPhotos.length}`;
     label.textContent=memoryNames[index];
+    card.setAttribute('aria-label','View '+memoryNames[index]);
     if(typeof photo.decode==='function'){
       decodes.push(photo.decode().catch(()=>{photo.style.display='none';}));
     }else{
@@ -211,7 +212,7 @@ function closeMemoryZoom(){
 memorySlots.forEach((card,slot)=>{
   card.tabIndex=0;
   card.setAttribute('role','button');
-  card.setAttribute('aria-label','View memory photo '+(slot+1));
+  card.setAttribute('aria-label','View '+memoryNames[slot]);
   card.addEventListener('click',()=>openMemoryZoom(slot));
   card.addEventListener('keydown',e=>{
     if(e.key==='Enter'||e.key===' '){e.preventDefault();openMemoryZoom(slot);}
