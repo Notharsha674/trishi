@@ -13,9 +13,18 @@ document.title = CONFIG.birthdayTitle;
 document.querySelectorAll('[data-name]').forEach(el => {el.textContent = CONFIG.name;});
 const scenes = Array.from(document.querySelectorAll('.scene'));
 let currentScene = 'welcome';
+let restoringSceneHistory = false;
+// Each screen is a history entry, without changing the website URL.
+try {
+  history.replaceState({...(history.state||{}),trishiScene:'welcome'},'');
+} catch { /* file:// preview or restricted history state */ }
 function goTo(id) {
   const next = document.getElementById(id);
   if (!next || !next.classList.contains('scene')) return;
+  if (id!==currentScene && !restoringSceneHistory) {
+    try {history.pushState({...(history.state||{}),trishiScene:id},'');}
+    catch { /* Navigation still works if browser history is restricted. */ }
+  }
   scenes.forEach(el => {el.hidden = true;el.classList.remove('is-active');});
   next.hidden = false;
   // force a new entrance animation whenever the screen is revisited
@@ -30,6 +39,13 @@ function goTo(id) {
 }
 
 document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => goTo(button.dataset.go)));
+window.addEventListener('popstate',event=>{
+  const target=event.state?.trishiScene;
+  const scene=(typeof target==='string' && document.getElementById(target)?.classList.contains('scene'))
+    ?target:'welcome';
+  restoringSceneHistory=true;
+  try{goTo(scene)}finally{restoringSceneHistory=false}
+});
 
 const cake = document.getElementById('cake-click');
 const status = document.getElementById('wish-status');
